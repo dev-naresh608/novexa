@@ -62,6 +62,7 @@ const initialState = {
   isAuthenticated: false,
   isLoading: false,
   isCheckingAuth: true,
+  refreshStartedAsGuest: false,
   error: null,
 };
 
@@ -159,6 +160,7 @@ const authSlice = createSlice({
       // Rotate Token
       .addCase(rotateToken.pending, (state) => {
         state.isLoading = true;
+        state.refreshStartedAsGuest = !state.isAuthenticated;
         state.error = null;
       })
       .addCase(rotateToken.fulfilled, (state, action) => {
@@ -172,6 +174,9 @@ const authSlice = createSlice({
       .addCase(rotateToken.rejected, (state, action) => {
         state.isLoading = false;
         state.isCheckingAuth = false;
+        // The user logged in while the startup refresh was still running:
+        // its late failure must not log them out again.
+        if (state.refreshStartedAsGuest && state.isAuthenticated) return;
         state.error = action.payload;
         state.user = null;
         state.accessToken = null;

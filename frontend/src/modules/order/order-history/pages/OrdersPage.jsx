@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import { Link } from "react-router-dom";
 import { updateUser } from "@/modules/auth/store/authSlice";
@@ -36,7 +36,10 @@ function Orders() {
 
   const userId = currentUser?._id || currentUser?.id;
 
+  const isAllTab = activeCard === "total";
+
   useEffect(() => {
+    let ignore = false; // set when a newer request has replaced this one
     const fetchOrderData = async () => {
       if (!userId) return;
       try {
@@ -44,10 +47,11 @@ function Orders() {
         const { data } = await getAllOrdersSvc(
           userId,
           currentUser.role || "customer",
-          page,
-          limit,
-          searchValue
+          // The tab is filtered by the server, across every order. Filtering
+          // here would only see the current page and miss older orders.
+          { page, limit, search: searchValue, status: isAllTab ? "" : activeCard }
         );
+        if (ignore) return;
 
         if (!data || !data.success) {
           return toast.error(data?.message || "Failed to fetch orders");
@@ -61,41 +65,37 @@ function Orders() {
           setPaginationMeta(data.pagination);
         }
         if (data.summary) {
-          setSummaryStats(data.summary);
+          // "total" is only the grand total when no tab filter is applied
+          setSummaryStats((prev) =>
+            isAllTab || !prev
+              ? data.summary
+              : { ...data.summary, total: prev.total }
+          );
         }
-        dispatch(updateUser({ myOrders: ordersList }));
+        if (isAllTab) dispatch(updateUser({ myOrders: ordersList }));
       } catch (err) {
         console.error("Fetch orders error:", err);
       } finally {
-        setLoading(false);
+        if (!ignore) setLoading(false);
       }
     };
 
     fetchOrderData();
-  }, [userId, currentUser?.role, page, limit, searchValue, dispatch]);
+    return () => {
+      ignore = true;
+    };
+  }, [userId, currentUser?.role, page, limit, searchValue, activeCard, isAllTab, dispatch]);
 
-  const filteredOrders = useMemo(() => {
-    let list = allOrders;
+  const filteredOrders = useMemo(
+    () => searchOrdersSvc(allOrders, searchValue),
+    [allOrders, searchValue]
+  );
 
-    if (activeCard === "active") {
-      list = list.filter(
-        (o) =>
-          !["completed", "delivered", "rejected", "cancelled"].includes(
-            o.order_status
-          )
-      );
-    } else if (activeCard === "completed") {
-      list = list.filter(
-        (o) => o.order_status === "completed" || o.order_status === "delivered"
-      );
-    } else if (activeCard === "cancelled") {
-      list = list.filter(
-        (o) => o.order_status === "rejected" || o.order_status === "cancelled"
-      );
-    }
-
-    return searchOrdersSvc(list, searchValue);
-  }, [allOrders, activeCard, searchValue]);
+  // Each tab starts on its own first page
+  const handleCardChange = useCallback((cardId) => {
+    setActiveCard(cardId);
+    setPage(1);
+  }, []);
 
   const handleSearchChange = (val) => {
     setSearchValue(val);
@@ -111,21 +111,21 @@ function Orders() {
   const dashboardCards = useMemo(() => {
     return dashboardCardsConfig(
       currentUser,
-      setActiveCard,
+      handleCardChange,
       allOrders,
       summaryStats
     );
-  }, [currentUser, setActiveCard, allOrders, summaryStats]);
+  }, [currentUser, handleCardChange, allOrders, summaryStats]);
 
   // ===================== 1. LOADING STATE =====================
   // While fetching data on first load, render smooth shimmer skeleton
-  if (loading && allOrders.length === 0 && !searchValue) {
+  if (loading && allOrders.length === 0 && !searchValue && isAllTab) {
     return <OrdersPageSkeleton />;
   }
 
   // ===================== 2. CLEAN EMPTY STATE =====================
   // If no orders exist in entire history, render pure empty state
-  if (!loading && allOrders.length === 0 && !searchValue) {
+  if (!loading && allOrders.length === 0 && !searchValue && isAllTab) {
     return (
       <div className="min-h-[65vh] flex items-center justify-center p-4">
         <EmptyOrders currentUserRole={currentUser?.role} />
@@ -224,7 +224,7 @@ function Orders() {
             {activeCard !== "total" && !searchValue && (
               <button
                 type="button"
-                onClick={() => setActiveCard("total")}
+                onClick={() => handleCardChange("total")}
                 className="px-4 py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-bold rounded-xl border border-emerald-200 transition cursor-pointer"
               >
                 View All Orders

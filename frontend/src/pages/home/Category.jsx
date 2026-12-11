@@ -58,7 +58,7 @@ function Category() {
     categories.length > showCategoriesAsScreen.length || showAllCategoryEnable;
 
   return (
-    <section className="px-4 sm:px-6 lg:px-10 py-10 max-w-7xl mx-auto font-sans">
+    <section className="px-4 sm:px-6 lg:px-10 py-10 sm:py-14 max-w-7xl mx-auto font-sans">
       {/* Category Section Header */}
       <div className="flex items-end justify-between mb-6 sm:mb-8">
         <div>
@@ -89,7 +89,7 @@ function Category() {
       </div>
 
       {/* Responsive Grid of Categories */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4 gap-3 sm:gap-5">
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 lg:gap-6">
         {(showCategoriesAsScreen || categories)?.map((product, index) => (
           <Link
             to={`/stores?category=${encodeURIComponent(product.catName)}`}
@@ -108,7 +108,7 @@ function Category() {
             </div>
 
             {/* Category Name */}
-            <p className="font-bold text-xs sm:text-sm text-gray-800 group-hover:text-emerald-800 transition-colors duration-200 line-clamp-1">
+            <p className="font-bold text-xs sm:text-sm text-gray-800 group-hover:text-emerald-800 transition-colors duration-200 line-clamp-2 leading-snug">
               {product.catName}
             </p>
           </Link>

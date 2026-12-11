@@ -166,7 +166,7 @@ function Header() {
             onSubmit={handleSearch}
             className="hidden md:flex flex-1 max-w-xl mx-2"
           >
-            <div className="flex items-center w-full h-11 border border-gray-200 bg-gray-50 focus-within:bg-white focus-within:border-green-400 rounded-2xl px-4 gap-2 transition-colors">
+            <label className="field-box flex items-center w-full h-11 border border-gray-200 bg-gray-50 focus-within:bg-white focus-within:border-green-400 rounded-2xl px-4 gap-2 transition-colors">
               <input
                 className="flex-1 outline-none h-full bg-transparent text-sm placeholder:text-gray-400"
                 type="text"
@@ -190,7 +190,7 @@ function Header() {
               >
                 <Search className="w-5 h-5" />
               </button>
-            </div>
+            </label>
           </form>
 
           {/* Right: Nav + Cart + Auth (desktop) */}
@@ -293,7 +293,7 @@ function Header() {
 
               <div className="px-5 py-4 flex flex-col gap-6 overflow-y-auto">
                 <form onSubmit={handleSearch}>
-                  <div className="flex items-center h-11 border border-gray-200 bg-gray-50 focus-within:border-green-400 rounded-2xl px-4 gap-2">
+                  <label className="field-box flex items-center h-11 border border-gray-200 bg-gray-50 focus-within:border-green-400 rounded-2xl px-4 gap-2">
                     <input
                       className="flex-1 outline-none h-full bg-transparent text-sm placeholder:text-gray-400"
                       type="text"
@@ -317,7 +317,7 @@ function Header() {
                     >
                       <Search className="w-5 h-5" />
                     </button>
-                  </div>
+                  </label>
                 </form>
 
                 <ul className="flex flex-col gap-4 font-semibold text-sm">

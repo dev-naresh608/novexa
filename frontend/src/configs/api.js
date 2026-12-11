@@ -11,6 +11,9 @@ const api = axios.create({
   },
 });
 
+// Several requests can hit a 401 at once; they all share one token refresh.
+let refreshPromise = null;
+
 export const setupApiInterceptors = (store, rotateTokenAction) => {
   api.interceptors.request.use(
     (config) => {
@@ -40,7 +43,10 @@ export const setupApiInterceptors = (store, rotateTokenAction) => {
         originalRequest._retry = true;
         try {
           const action = rotateTokenAction || (await import("../modules/auth/store/authThunk.js")).rotateToken;
-          const resultAction = await store.dispatch(action());
+          refreshPromise ??= store.dispatch(action()).finally(() => {
+            refreshPromise = null;
+          });
+          const resultAction = await refreshPromise;
           if (action.fulfilled.match(resultAction)) {
             const newAccessToken = resultAction.payload.accessToken;
             originalRequest.headers.Authorization = `Bearer ${newAccessToken}`;

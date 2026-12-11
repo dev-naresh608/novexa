@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { Suspense, useState } from "react";
 import { Hero, Footer, BlogSection } from "../../components";
 import { bottom_banner } from "@/assets";
 import Category from "./Category";
@@ -6,6 +6,7 @@ import { useSelector } from "react-redux";
 import { leftPanelItems } from "@/constants/navigation";
 import { Menu, X, Truck, Leaf, Coins, ShieldCheck } from "lucide-react";
 import { NavLink, Outlet, useLocation } from "react-router-dom";
+import PageLoader from "@/components/common/PageLoader";
 import MobileBottomNav from "@/components/navigation/MobileBottomNav";
 
 function Home() {
@@ -50,29 +51,29 @@ function Home() {
           <Hero />
           <Category />
           <BlogSection />
-          <section className="p-5 py-10 bg-gray-50/80">
-            <div className="sm:flex sm:gap-10 space-y-10 bg-blue-200 rounded-2xl p-5 sm:items-center">
+          <section className="px-4 sm:px-6 lg:px-10 py-10 sm:py-14 bg-gray-50/80">
+            <div className="mx-auto max-w-6xl flex flex-col md:flex-row gap-8 md:gap-12 bg-gradient-to-br from-sky-100 to-blue-200 rounded-3xl p-5 sm:p-8 lg:p-10 md:items-center shadow-sm">
               {/* left  */}
-              <div className="w-auto sm:w-[60vw] md:w-[80vw]">
-                <img src={bottom_banner} alt="bottom banner image" />
+              <div className="w-full md:w-1/2 shrink-0">
+                <img src={bottom_banner} alt="bottom banner image" className="w-full h-auto rounded-2xl object-contain" />
               </div>
               {/* right  */}
               <div className="w-full">
                 <div>
-                  <div className="text-green-700 text-4xl font-semibold mb-5">
+                  <div className="text-green-700 text-2xl sm:text-3xl lg:text-4xl font-semibold mb-5 leading-tight">
                     <p>Why We Are the Best?</p>
                   </div>
                   {items.map((item, i) => {
                     return (
-                      <div key={i} className="flex items-center gap-3  my-2">
+                      <div key={i} className="flex items-center gap-3 sm:gap-4 my-3">
                         <div className="w-12 h-12 bg-white rounded-full flex items-center justify-center text-green-700 border border-green-100 shadow-sm flex-shrink-0">
                           {item.icon}
                         </div>
                         <div>
-                          <p className="font-semibold text-2xl sm:text-xl md:text-xl text-[#364153]">
+                          <p className="font-semibold text-base sm:text-lg lg:text-xl text-[#364153]">
                             {item.text}
                           </p>
-                          <p className="text-[#9c9aa4] md:text-md sm:text-sm">
+                          <p className="text-[#7b7985] text-xs sm:text-sm">
                             {item.text_info}
                           </p>
                         </div>
@@ -92,7 +93,9 @@ function Home() {
     return (
       <div className="h-full flex flex-col bg-gray-50 overflow-y-auto custom-scrollbar">
         <main className="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6">
-          <Outlet />
+          <Suspense fallback={<PageLoader />}>
+            <Outlet />
+          </Suspense>
         </main>
         <Footer />
       </div>
@@ -186,7 +189,9 @@ function Home() {
 
       {/* Main content panel */}
       <main className="flex-1 h-full bg-gray-100 p-4 sm:p-6 pb-20 md:pb-6 overflow-y-auto custom-scrollbar">
-        <Outlet />
+        <Suspense fallback={<PageLoader />}>
+          <Outlet />
+        </Suspense>
       </main>
 
       {/* Mobile Bottom Navigation Bar */}

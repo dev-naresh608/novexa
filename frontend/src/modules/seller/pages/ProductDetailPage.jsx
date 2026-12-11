@@ -148,7 +148,7 @@ function ProductDetailPage() {
       };
 
       const sellerId = currentUser?.store_id || currentUser?._id;
-      const res = await updateProductApi(productId, payload, sellerId);
+      const res = await updateProductApi(productId, sellerId, payload);
 
       if (res && res.success) {
         toast.success("Product updated successfully!");

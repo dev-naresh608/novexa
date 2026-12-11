@@ -85,13 +85,39 @@
 
 /* ================= GLOBAL ================= */
 
-@layer utilities {
-  input:-webkit-autofill {
-    -webkit-box-shadow: 0 0 0 1000px #aeb7c6 inset !important;
-    -webkit-text-fill-color: white !important;
-    caret-color: white;
-  }
+/* Browser-autofilled fields keep the field's own colours and a visible caret.
+   (Chrome's autofill background can't be overridden, so it is delayed forever.) */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus {
+  -webkit-text-fill-color: #4b5563;
+  caret-color: #1f2937;
+  transition: background-color 100000s ease-in-out 0s;
 }
+
+footer input:-webkit-autofill {
+  -webkit-text-fill-color: white;
+  caret-color: white;
+}
+
+/* Rounded box around an input (a <label>): a click anywhere on it, including
+   the padding and icon, focuses the input instead of leaving a dead caret. */
+.field-box {
+  cursor: text;
+  user-select: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.field-box:focus-within {
+  border-color: #16a34a;
+  box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.12);
+}
+
+.field-box input,
+.field-box textarea {
+  user-select: text;
+}
+
 
 
 body {

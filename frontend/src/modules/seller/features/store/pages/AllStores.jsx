@@ -218,7 +218,7 @@ function AllStores() {
         {/* Search & Category Filter Dropdown */}
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
           {/* Inline Search Bar */}
-          <div className="flex-1 flex items-center h-10 border border-gray-200/90 bg-gray-50/80 focus-within:bg-white focus-within:border-green-500 focus-within:ring-2 focus-within:ring-green-500/10 rounded-xl px-3 gap-2.5 transition-all duration-200">
+          <label className="field-box flex-1 flex items-center h-10 border border-gray-200/90 bg-gray-50/80 focus-within:bg-white focus-within:border-green-500 focus-within:ring-2 focus-within:ring-green-500/10 rounded-xl px-3 gap-2.5 transition-all duration-200">
             <Search className="w-4 h-4 text-gray-400 shrink-0" />
             <input
               type="text"
@@ -236,7 +236,7 @@ function AllStores() {
                 <X className="w-3.5 h-3.5" />
               </button>
             )}
-          </div>
+          </label>
 
           {/* Category Dropdown Button */}
           <div className="relative shrink-0" ref={dropdownRef}>

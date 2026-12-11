@@ -13,9 +13,9 @@ export default function PasswordInput({
 }) {
   return (
     <div>
-      <p className="text-[#989da4] text-sm font-semibold">Password</p>
+      <p className="select-none text-[#989da4] text-sm font-semibold">Password</p>
 
-      <div className="flex items-center gap-3 rounded-xl border border-gray-300 bg-[#eef0f4] px-4 py-2">
+      <label className="field-box flex items-center gap-3 rounded-xl border border-gray-300 bg-[#eef0f4] px-4 py-2">
         <Lock className="text-gray-400" size={20} />
 
         <input
@@ -32,7 +32,7 @@ export default function PasswordInput({
         <button onClick={onToggle} type="button" className="text-[#989da4]">
           {visible ? <Eye size={19} /> : <EyeOff size={19} />}
         </button>
-      </div>
+      </label>
     </div>
   );
 }

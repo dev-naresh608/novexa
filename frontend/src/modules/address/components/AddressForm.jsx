@@ -144,7 +144,7 @@ function AddressForm({ closeBtnAction, userId, setAddress }) {
       )}
       <div>
         <form onSubmit={(e) => { e.preventDefault(); handleSubmit(); }} className="space-y-4">
-          <div className="rounded-xl border border-gray-300 bg-[#eef0f4] px-4 py-2">
+          <label className="field-box block rounded-xl border border-gray-300 bg-[#eef0f4] px-4 py-2">
             <input
               type="text"
               name="name"
@@ -154,8 +154,8 @@ function AddressForm({ closeBtnAction, userId, setAddress }) {
               className="w-full bg-transparent outline-none text-gray-600 placeholder:text-gray-400 autofill:bg-transparent"
               required
             />
-          </div>
-          <div className="rounded-xl border border-gray-300 bg-[#eef0f4] px-4 py-2">
+          </label>
+          <label className="field-box block rounded-xl border border-gray-300 bg-[#eef0f4] px-4 py-2">
             <input
               type="tel"
               name="phone"
@@ -166,8 +166,8 @@ function AddressForm({ closeBtnAction, userId, setAddress }) {
               className="w-full bg-transparent outline-none text-gray-600 placeholder:text-gray-400 autofill:bg-transparent"
               required
             />
-          </div>
-          <div className="rounded-xl border border-gray-300 bg-[#eef0f4] px-4 py-2">
+          </label>
+          <label className="field-box block rounded-xl border border-gray-300 bg-[#eef0f4] px-4 py-2">
             <input
               type="text"
               name="street"
@@ -176,8 +176,8 @@ function AddressForm({ closeBtnAction, userId, setAddress }) {
               value={formData?.street || ""}
               className="w-full bg-transparent outline-none text-gray-600 placeholder:text-gray-400 autofill:bg-transparent"
             />
-          </div>
-          <div className="rounded-xl border border-gray-300 bg-[#eef0f4] px-4 py-2">
+          </label>
+          <label className="field-box block rounded-xl border border-gray-300 bg-[#eef0f4] px-4 py-2">
             <input
               type="text"
               name="city"
@@ -186,8 +186,8 @@ function AddressForm({ closeBtnAction, userId, setAddress }) {
               value={formData?.city || ""}
               className="w-full bg-transparent outline-none text-gray-600 placeholder:text-gray-400 autofill:bg-transparent"
             />
-          </div>
-          <div className="rounded-xl border border-gray-300 bg-[#eef0f4] px-4 py-2">
+          </label>
+          <label className="field-box block rounded-xl border border-gray-300 bg-[#eef0f4] px-4 py-2">
             <input
               type="text"
               name="state"
@@ -196,8 +196,8 @@ function AddressForm({ closeBtnAction, userId, setAddress }) {
               value={formData?.state || ""}
               className="w-full bg-transparent outline-none text-gray-600 placeholder:text-gray-400 autofill:bg-transparent"
             />
-          </div>
-          <div className="rounded-xl border border-gray-300 bg-[#eef0f4] px-4 py-2">
+          </label>
+          <label className="field-box block rounded-xl border border-gray-300 bg-[#eef0f4] px-4 py-2">
             <input
               type="number"
               name="pincode"
@@ -206,7 +206,7 @@ function AddressForm({ closeBtnAction, userId, setAddress }) {
               value={formData?.pincode || ""}
               className="w-full bg-transparent outline-none text-gray-600 placeholder:text-gray-400 autofill:bg-transparent"
             />
-          </div>
+          </label>
 
           <div className="flex justify-center items-center gap-3">
             <button

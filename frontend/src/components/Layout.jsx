@@ -1,4 +1,4 @@
-import React from "react";
+import React, { Suspense, lazy } from "react";
 import { Header, Footer } from ".";
 import { Outlet, useLocation } from "react-router-dom";
 import { ToastContainer } from "react-toastify";
@@ -6,8 +6,10 @@ import { ModalProvider } from "./ui/modal";
 import { CartDrawer } from "@/modules/cart";
 import ScrollToTop from "./common/ScrollToTop";
 import { ErrorBoundary } from "./common";
+import PageLoader from "./common/PageLoader";
 
-import { MascotCompanion } from "@/app/avatar";
+// Decorative, so it loads after the page instead of holding it up.
+const MascotCompanion = lazy(() => import("@/app/avatar/MascotCompanion"));
 
 function Layout() {
   const location = useLocation();
@@ -19,7 +21,9 @@ function Layout() {
         <Header />
         <div className="flex-1 overflow-hidden">
           <ErrorBoundary resetKey={location.pathname}>
-            <Outlet />
+            <Suspense fallback={<PageLoader />}>
+              <Outlet />
+            </Suspense>
           </ErrorBoundary>
         </div>
       </div>
@@ -27,7 +31,9 @@ function Layout() {
         <CartDrawer />
       </ErrorBoundary>
       <ErrorBoundary>
-        <MascotCompanion />
+        <Suspense fallback={null}>
+          <MascotCompanion />
+        </Suspense>
       </ErrorBoundary>
       <ToastContainer
           position="top-right"

@@ -1,12 +1,16 @@
 import React from "react";
+import { usePayments } from "@/modules/payment/hooks";
+import { formatAmount } from "@/modules/payment/utils";
 import { IndianRupee, TrendingUp, Calendar, CheckCircle2, ArrowUpRight } from "lucide-react";
 
 function Earnings() {
+  const { earnings, loading } = usePayments();
+
   const earningBreakdown = [
-    { title: "Today's Earnings", amount: "₹650", trips: "4 trips completed" },
-    { title: "This Week", amount: "₹2,100", trips: "14 trips completed" },
-    { title: "This Month", amount: "₹3,250", trips: "22 trips completed" },
-    { title: "Total Lifetime", amount: "₹34,800", trips: "245 trips completed" },
+    { title: "Today's Earnings", data: earnings?.today },
+    { title: "This Week", data: earnings?.week },
+    { title: "This Month", data: earnings?.month },
+    { title: "Total Lifetime", data: earnings?.total },
   ];
 
   return (
@@ -42,11 +46,11 @@ function Earnings() {
             <div>
               <p className="text-xs font-semibold text-gray-500">{item.title}</p>
               <h2 className="text-xl sm:text-3xl font-black text-gray-900 mt-1">
-                {item.amount}
+                {loading ? "..." : formatAmount(item.data?.amount)}
               </h2>
             </div>
             <p className="text-[11px] sm:text-xs text-gray-400 mt-2 font-medium">
-              {item.trips}
+              {item.data?.count || 0} trips completed
             </p>
           </div>
         ))}

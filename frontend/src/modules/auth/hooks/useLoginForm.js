@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useDispatch, useSelector } from "react-redux";
+import { useDispatch } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import { login } from "../store/authThunk.js";
@@ -10,7 +10,10 @@ export function useLoginForm() {
   const navigate = useNavigate();
   const { closeModal } = useModal();
 
-  const { isLoading } = useSelector((state) => state.auth);
+  // Local submit state: the shared auth isLoading is also set by the
+  // background token refresh on app start, which made this button spin
+  // before the user had clicked anything.
+  const [isLoading, setIsLoading] = useState(false);
 
   const [formData, setFormData] = useState({
     email: "",
@@ -52,6 +55,9 @@ export function useLoginForm() {
       return;
     }
 
+    if (isLoading) return;
+    setIsLoading(true);
+
     try {
       await dispatch(login(formData)).unwrap();
 
@@ -70,6 +76,8 @@ export function useLoginForm() {
       } else {
         toast.error(error?.message || "Login failed");
       }
+    } finally {
+      setIsLoading(false);
     }
   };
 

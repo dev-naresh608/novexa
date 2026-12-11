@@ -30,7 +30,7 @@ function Footer() {
     <footer className="bg-[#0F1C15] text-gray-300">
       {/* Newsletter strip */}
       <div className="border-b border-white/10">
-        <div className="max-w-6xl mx-auto px-6 sm:px-10 py-10 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+        <div className="max-w-7xl mx-auto px-5 sm:px-10 py-8 sm:py-10 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
           <div>
             <p className="text-white text-xl sm:text-2xl font-semibold">
               Get fresh deals in your inbox
@@ -46,14 +46,14 @@ function Footer() {
               You're subscribed — welcome to Novexa deals!
             </div>
           ) : (
-            <form onSubmit={handleSubscribe} className="flex w-full md:w-auto">
+            <form onSubmit={handleSubscribe} className="flex w-full md:w-auto min-w-0">
               <input
                 type="email"
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@email.com"
-                className="flex-1 md:w-72 bg-white/5 border border-white/10 rounded-l-xl px-4 py-3 text-sm text-white placeholder:text-gray-500 outline-none focus:border-emerald-500 transition-colors"
+                className="flex-1 min-w-0 md:w-72 bg-white/5 border border-white/10 rounded-l-xl px-4 py-3 text-sm text-white placeholder:text-gray-500 outline-none focus:border-emerald-500 transition-colors"
               />
               <button
                 type="submit"
@@ -68,7 +68,7 @@ function Footer() {
       </div>
 
       {/* Main links */}
-      <div className="max-w-6xl mx-auto px-6 sm:px-10 py-12 grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-5 gap-10">
+      <div className="max-w-7xl mx-auto px-5 sm:px-10 py-10 sm:py-12 grid grid-cols-2 lg:grid-cols-5 gap-x-6 gap-y-10 sm:gap-10">
         {/* Brand column */}
         <div className="col-span-2">
           <Link to="/" className="inline-flex items-center">
@@ -84,7 +84,7 @@ function Footer() {
           <ul className="space-y-2.5 text-sm text-gray-400 mt-4">
             <li className="flex items-center gap-2">
               <MapPin className="w-4 h-4 text-emerald-500 shrink-0" />
-              <span>Bengaluru, Karnataka, India</span>
+              <span>Ahmedabad, Gujarat, India</span>
             </li>
             <li className="flex items-center gap-2">
               <Phone className="w-4 h-4 text-emerald-500 shrink-0" />
@@ -98,10 +98,10 @@ function Footer() {
             <li className="flex items-center gap-2">
               <Mail className="w-4 h-4 text-emerald-500 shrink-0" />
               <a
-                href="mailto:novexa@outlook.com"
+                href="mailto:support@example.com"
                 className="hover:text-white transition-colors"
               >
-                novexa@outlook.com
+                support@example.com
               </a>
             </li>
           </ul>
@@ -227,7 +227,7 @@ function Footer() {
 
       {/* Bottom bar */}
       <div className="border-t border-white/10">
-        <div className="max-w-6xl mx-auto px-6 sm:px-10 py-5 flex flex-col-reverse sm:flex-row items-center justify-between gap-4">
+        <div className="max-w-7xl mx-auto px-5 sm:px-10 py-5 flex flex-col-reverse sm:flex-row items-center justify-between gap-4">
           <p className="text-xs text-gray-500">
             © {new Date().getFullYear()} Novexa. All rights reserved.
           </p>

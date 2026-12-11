@@ -6,9 +6,9 @@ export default function DriverFields({ formData, onChange }) {
     <div className="space-y-4">
       {/* DOB */}
       <div>
-        <p className="text-[#989da4] text-sm font-semibold">Date of Birth</p>
+        <p className="select-none text-[#989da4] text-sm font-semibold">Date of Birth</p>
 
-        <div className="flex items-center gap-3 rounded-xl border border-gray-300 bg-[#eef0f4] px-4 py-2">
+        <label className="field-box flex items-center gap-3 rounded-xl border border-gray-300 bg-[#eef0f4] px-4 py-2">
           <User className="text-gray-400" size={20} />
 
           <input
@@ -19,14 +19,14 @@ export default function DriverFields({ formData, onChange }) {
             onChange={onChange}
             className="w-full bg-transparent outline-none text-gray-600 text-sm"
           />
-        </div>
+        </label>
       </div>
 
       {/* VEHICLE NUMBER */}
       <div>
-        <p className="text-[#989da4] text-sm font-semibold">Vehicle Number</p>
+        <p className="select-none text-[#989da4] text-sm font-semibold">Vehicle Number</p>
 
-        <div className="flex items-center gap-3 rounded-xl border border-gray-300 bg-[#eef0f4] px-4 py-2">
+        <label className="field-box flex items-center gap-3 rounded-xl border border-gray-300 bg-[#eef0f4] px-4 py-2">
           <Car className="text-gray-400" size={20} />
 
           <input
@@ -38,14 +38,14 @@ export default function DriverFields({ formData, onChange }) {
             onChange={onChange}
             className="w-full bg-transparent outline-none text-gray-600 placeholder:text-gray-400 text-sm"
           />
-        </div>
+        </label>
       </div>
 
       {/* AADHAAR */}
       <div>
-        <p className="text-[#989da4] text-sm font-semibold">Aadhaar Number</p>
+        <p className="select-none text-[#989da4] text-sm font-semibold">Aadhaar Number</p>
 
-        <div className="flex items-center gap-3 rounded-xl border border-gray-300 bg-[#eef0f4] px-4 py-2">
+        <label className="field-box flex items-center gap-3 rounded-xl border border-gray-300 bg-[#eef0f4] px-4 py-2">
           <User className="text-gray-400" size={20} />
 
           <input
@@ -57,7 +57,7 @@ export default function DriverFields({ formData, onChange }) {
             onChange={onChange}
             className="w-full bg-transparent outline-none text-gray-600 placeholder:text-gray-400 text-sm"
           />
-        </div>
+        </label>
       </div>
     </div>
   );

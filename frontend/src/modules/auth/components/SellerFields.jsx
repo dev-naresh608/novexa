@@ -6,9 +6,9 @@ export default function SellerFields({ formData, onChange, categories }) {
     <div className="space-y-4">
       {/* STORE NAME */}
       <div>
-        <p className="text-[#989da4] text-sm font-semibold">Store Name</p>
+        <p className="select-none text-[#989da4] text-sm font-semibold">Store Name</p>
 
-        <div className="flex items-center gap-3 rounded-xl border border-gray-300 bg-[#eef0f4] px-4 py-2">
+        <label className="field-box flex items-center gap-3 rounded-xl border border-gray-300 bg-[#eef0f4] px-4 py-2">
           <Store className="text-gray-400" size={20} />
 
           <input
@@ -20,14 +20,14 @@ export default function SellerFields({ formData, onChange, categories }) {
             onChange={onChange}
             className="w-full bg-transparent outline-none text-gray-600 placeholder:text-gray-400 text-sm"
           />
-        </div>
+        </label>
       </div>
 
       {/* STORE CATEGORY */}
       <div>
-        <p className="text-[#989da4] text-sm font-semibold">Store Category</p>
+        <p className="select-none text-[#989da4] text-sm font-semibold">Store Category</p>
 
-        <div className="flex items-center gap-3 rounded-xl border border-gray-300 bg-[#eef0f4] px-4 py-2">
+        <label className="field-box flex items-center gap-3 rounded-xl border border-gray-300 bg-[#eef0f4] px-4 py-2">
           <ChevronDown className="text-gray-400" size={20} />
 
           <select
@@ -44,27 +44,27 @@ export default function SellerFields({ formData, onChange, categories }) {
               </option>
             ))}
           </select>
-        </div>
+        </label>
       </div>
 
       {/* STORE ADDRESS */}
       <div>
         <div className="flex items-center gap-1.5 mb-1.5">
           <MapPin size={15} className="text-gray-400" />
-          <p className="text-[#989da4] text-sm font-semibold">Store Address</p>
+          <p className="select-none text-[#989da4] text-sm font-semibold">Store Address</p>
         </div>
 
-        <div className="rounded-xl border border-gray-300 bg-[#eef0f4] px-4 py-3">
+        <label className="field-box block rounded-xl border border-gray-300 bg-[#eef0f4] px-4 py-3">
           <textarea
             required
             name="store_address"
             value={formData.store_address}
-            placeholder="Enter store address (e.g. Shop 12, Main Market, Indiranagar, Bengaluru)..."
+            placeholder="Enter store address (e.g. Shop 12, Main Market, Navrangpura, Ahmedabad)..."
             onChange={onChange}
             rows={3}
             className="w-full resize-none bg-transparent outline-none text-gray-600 placeholder:text-gray-400 text-sm"
           />
-        </div>
+        </label>
       </div>
     </div>
   );

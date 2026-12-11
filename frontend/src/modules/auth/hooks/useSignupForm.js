@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useSearchParams, useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
-import { useDispatch, useSelector } from "react-redux";
+import { useDispatch } from "react-redux";
 import { useModal } from "../../../components";
 import { register } from "../store/authThunk.js";
 
@@ -26,7 +26,10 @@ export function useSignupForm() {
   const navigate = useNavigate();
 
   const dispatch = useDispatch();
-  const { isLoading } = useSelector((state) => state.auth);
+  // Local submit state: the shared auth isLoading is also set by the
+  // background token refresh on app start, which made this button spin
+  // before the user had clicked anything.
+  const [isLoading, setIsLoading] = useState(false);
 
   const [isPassVisible, setIsPassVisible] = useState(false);
   const [formData, setFormData] = useState(INITIAL_FORM_DATA);
@@ -115,6 +118,9 @@ export function useSignupForm() {
       return toast.error("Phone number must be exactly 10 digits");
     }
 
+    if (isLoading) return;
+    setIsLoading(true);
+
     try {
       await dispatch(register(buildPayload())).unwrap();
 
@@ -133,6 +139,8 @@ export function useSignupForm() {
       } else {
         toast.error(error?.message || "Signup failed");
       }
+    } finally {
+      setIsLoading(false);
     }
   };
 

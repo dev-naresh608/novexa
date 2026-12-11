@@ -160,14 +160,16 @@ function DriverActiveOrders() {
               const storeName = req.store_name || "Store";
               const storeAddr = typeof req.store_address === "object" ? `${req.store_address.street || ""} ${req.store_address.city || ""}` : req.store_address;
               const custAddr = typeof req.order_address === "object" ? `${req.order_address.street || ""} ${req.order_address.city || ""}` : req.order_address;
-              const finalPrice = req.price_detail?.finalPrice || req.priceDetails?.finalPrice || 0;
+              const distanceKm = req.delivery_distance_km;
+              // Same 25 km/h average speed as the backend
+              const etaMins = Math.max(1, Math.round((distanceKm / 25) * 60));
 
               return (
                 <div key={reqId} className="bg-white rounded-xl border border-amber-200 p-4 shadow space-y-3">
                   <div className="flex items-center justify-between border-b pb-2">
                     <span className="font-bold text-gray-900 text-sm">Order #{String(reqId).slice(-6).toUpperCase()}</span>
                     <span className="text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded font-bold text-xs">
-                      Payout: ₹{finalPrice}
+                      Payout: ₹{req.driver_earning ?? "-"}
                     </span>
                   </div>
 
@@ -185,11 +187,11 @@ function DriverActiveOrders() {
                     <div className="grid grid-cols-2 gap-2 pt-1 border-t border-gray-200/60 font-semibold text-gray-700">
                       <div className="flex items-center gap-1 bg-white p-1.5 rounded border border-gray-200">
                         <Navigation size={13} className="text-blue-500" />
-                        <span>Distance: ~3.8 KM</span>
+                        <span>Distance: {distanceKm ? `~${distanceKm} KM` : "N/A"}</span>
                       </div>
                       <div className="flex items-center gap-1 bg-white p-1.5 rounded border border-gray-200">
                         <Clock size={13} className="text-amber-500" />
-                        <span>ETA: ~14 Mins</span>
+                        <span>ETA: {distanceKm ? `~${etaMins} Mins` : "N/A"}</span>
                       </div>
                     </div>
                   </div>

@@ -73,6 +73,7 @@ export const getAllOrdersSvc = async (
   let s = "";
   let sBy = "createdAt";
   let sOrder = "desc";
+  let status = "";
 
   if (typeof pageOrOptions === "object" && pageOrOptions !== null) {
     page = pageOrOptions.page ?? 1;
@@ -80,6 +81,7 @@ export const getAllOrdersSvc = async (
     s = pageOrOptions.search ?? "";
     sBy = pageOrOptions.sortBy ?? "createdAt";
     sOrder = pageOrOptions.sortOrder ?? "desc";
+    status = pageOrOptions.status ?? "";
   } else {
     page = pageOrOptions || 1;
     lim = limit || 10;
@@ -97,6 +99,7 @@ export const getAllOrdersSvc = async (
   });
 
   if (s) queryParams.append("search", s);
+  if (status) queryParams.append("status", status);
 
   return await api.get(`/order/${userId}?${queryParams.toString()}`);
 };
