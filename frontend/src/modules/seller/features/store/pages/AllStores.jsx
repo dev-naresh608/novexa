@@ -158,7 +158,7 @@ function AllStores() {
   // 1. Unified Full Page Skeleton while loading - no half-static screen
   if (isLoading) {
     return (
-      <div className={`${isLogin ? "" : "px-4 sm:px-10 mb-10 max-w-7xl mx-auto w-full"}`}>
+      <div className={`${isLogin ? "" : "mb-10"}`}>
         <StoresPageSkeleton />
       </div>
     );
@@ -167,7 +167,7 @@ function AllStores() {
   // 2. Clean empty state if database has no stores at all
   if (allStores.length === 0 && !searchQuery && selectedCategories.length === 0) {
     return (
-      <div className={`min-h-[65vh] flex items-center justify-center p-4 ${isLogin ? "" : "max-w-7xl mx-auto w-full"}`}>
+      <div className={`min-h-[65vh] flex items-center justify-center p-4 `}>
         <EmptyStore searchQuery="" />
       </div>
     );
@@ -175,7 +175,7 @@ function AllStores() {
 
   // 3. Loaded full view with real components
   return (
-    <div className={`${isLogin ? "" : "px-4 sm:px-10 mb-10 max-w-7xl mx-auto w-full"}`}>
+    <div className={`${isLogin ? "" : "mb-10"}`}>
       {/* Breadcrumb */}
       <nav className="flex mb-3" aria-label="Breadcrumb">
         <ol className="inline-flex items-center space-x-1 md:space-x-2 text-sm font-semibold">
@@ -218,7 +218,7 @@ function AllStores() {
         {/* Search & Category Filter Dropdown */}
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
           {/* Inline Search Bar */}
-          <label className="field-box flex-1 flex items-center h-10 border border-gray-200/90 bg-gray-50/80 focus-within:bg-white focus-within:border-green-500 focus-within:ring-2 focus-within:ring-green-500/10 rounded-xl px-3 gap-2.5 transition-all duration-200">
+          <label className="field-box sm:flex-1 shrink-0 sm:shrink flex items-center h-10 border border-gray-200/90 bg-gray-50/80 focus-within:bg-white focus-within:border-green-500 focus-within:ring-2 focus-within:ring-green-500/10 rounded-xl px-3 gap-2.5 transition-all duration-200">
             <Search className="w-4 h-4 text-gray-400 shrink-0" />
             <input
               type="text"

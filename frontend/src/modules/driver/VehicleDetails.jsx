@@ -6,7 +6,7 @@ function VehicleDetails() {
   const { user: currentUser } = useSelector((state) => state.auth);
 
   return (
-    <div className="bg-white/40 p-2.5 sm:p-6 lg:p-7 space-y-4 max-w-4xl mx-auto font-sans pb-24 md:pb-8">
+    <div className="space-y-4 font-sans">
       {/* Header */}
       <div className="bg-white rounded-2xl border border-gray-200/90 p-4 sm:p-6 shadow-xs flex items-center gap-3 sm:gap-4">
         <div className="w-12 h-12 rounded-2xl bg-blue-50 text-blue-700 flex items-center justify-center shrink-0 border border-blue-100">
@@ -24,7 +24,7 @@ function VehicleDetails() {
 
       {/* Details Card */}
       <div className="bg-white rounded-2xl border border-gray-200/90 p-4 sm:p-6 shadow-xs space-y-4">
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
           <div className="p-3.5 bg-gray-50/80 rounded-xl border border-gray-200/60">
             <p className="text-xs font-semibold text-gray-400">Vehicle Number</p>
             <p className="text-base sm:text-lg font-black text-gray-900 mt-0.5">

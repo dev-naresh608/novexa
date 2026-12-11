@@ -12,17 +12,17 @@ export default function CartItemCard({ product, onQtyChange, onDelete }) {
   const subtotal = (unitPrice * (Number(product.product_qty) || 1)).toFixed(2);
 
   return (
-    <div className="grid grid-cols-[2fr_1fr_1fr] px-2 pb-3 border-b border-gray-100 last:border-0 pt-3 items-center">
+    <div className="grid grid-cols-[minmax(0,1fr)_4.5rem_3rem] sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)] gap-x-2 sm:px-2 pb-3 border-b border-gray-100 last:border-0 pt-3 items-center">
       {/* Product Details Column */}
-      <div className="flex items-center gap-2">
-        <div className="group h-20 w-20 flex items-center justify-center rounded-2xl border bg-gray-100/60 overflow-hidden shrink-0">
+      <div className="flex items-center gap-2 min-w-0">
+        <div className="group h-16 w-16 sm:h-20 sm:w-20 flex items-center justify-center rounded-2xl border bg-gray-100/60 overflow-hidden shrink-0">
           <img
             className="group-hover:scale-105 duration-150 w-14 h-14 object-contain"
             src={product.product_url}
             alt={product.product_name}
           />
         </div>
-        <div className="text-sm px-2 min-w-0">
+        <div className="text-sm sm:px-2 min-w-0">
           <h3 className="font-semibold capitalize text-gray-800 truncate">
             {product.product_name}
           </h3>

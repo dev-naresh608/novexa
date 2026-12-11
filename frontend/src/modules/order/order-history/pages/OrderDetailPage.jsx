@@ -93,7 +93,7 @@ function OrderDetail() {
         </button>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-12 gap-3 sm:gap-5">
+      <div className="grid grid-cols-1 md:grid-cols-12 gap-3 sm:gap-5 [&>div>*]:h-full">
         <div className="md:col-span-12">
           {/* ============= ORDER - HEADER ============== */}
           <OrderHeaderDetail

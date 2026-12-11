@@ -6,7 +6,7 @@ import React from "react";
  */
 export const ProductListSkeleton = () => {
   return (
-    <div aria-hidden="true" className="space-y-3.5 font-sans max-w-7xl mx-auto px-1 sm:px-2 py-1 select-none pointer-events-none">
+    <div aria-hidden="true" className="space-y-3.5 font-sans select-none pointer-events-none">
       {/* 1. Page Header Skeleton */}
       <div className="bg-white rounded-2xl border border-gray-200/90 p-4 sm:p-5 shadow-xs">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">

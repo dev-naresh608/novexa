@@ -58,9 +58,9 @@ function ShowAllNotifications() {
   ];
 
   return (
-    <div className="max-w-5xl mx-auto space-y-6 pb-12 font-sans">
+    <div className="space-y-4 sm:space-y-5 font-sans">
       {/* ── Page Header ── */}
-      <div className="bg-white rounded-3xl border border-gray-200/80 p-6 sm:p-8 shadow-sm">
+      <div className="bg-white rounded-3xl border border-gray-200/80 p-4 sm:p-8 shadow-sm">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
             <div className="flex items-center gap-2.5">
@@ -116,8 +116,8 @@ function ShowAllNotifications() {
         </div>
 
         {/* ── Stats Summary Bar ── */}
-        <div className="grid grid-cols-3 gap-3 sm:gap-4 mt-6 pt-6 border-t border-gray-100">
-          <div className="bg-gray-50/80 rounded-2xl p-3 sm:p-4 border border-gray-100 flex items-center gap-3">
+        <div className="grid grid-cols-3 gap-2 sm:gap-4 mt-6 pt-6 border-t border-gray-100">
+          <div className="bg-gray-50/80 rounded-2xl p-2.5 sm:p-4 border border-gray-100 flex items-center gap-2 sm:gap-3">
             <div className="w-9 h-9 rounded-xl bg-white border border-gray-200 flex items-center justify-center text-gray-700 flex-shrink-0">
               <Inbox size={16} />
             </div>
@@ -129,7 +129,7 @@ function ShowAllNotifications() {
             </div>
           </div>
 
-          <div className="bg-green-50/60 rounded-2xl p-3 sm:p-4 border border-green-100 flex items-center gap-3">
+          <div className="bg-green-50/60 rounded-2xl p-2.5 sm:p-4 border border-green-100 flex items-center gap-2 sm:gap-3">
             <div className="w-9 h-9 rounded-xl bg-white border border-green-200 flex items-center justify-center text-green-700 flex-shrink-0">
               <Bell size={16} />
             </div>
@@ -141,7 +141,7 @@ function ShowAllNotifications() {
             </div>
           </div>
 
-          <div className="bg-blue-50/60 rounded-2xl p-3 sm:p-4 border border-blue-100 flex items-center gap-3">
+          <div className="bg-blue-50/60 rounded-2xl p-2.5 sm:p-4 border border-blue-100 flex items-center gap-2 sm:gap-3">
             <div className="w-9 h-9 rounded-xl bg-white border border-blue-200 flex items-center justify-center text-blue-700 flex-shrink-0">
               <CheckCircle2 size={16} />
             </div>

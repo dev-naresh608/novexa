@@ -24,7 +24,7 @@ function SearchProduct() {
   }
 
   return (
-    <section className="p-3 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full">
+    <section className="w-full">
       <div className="mb-4">
         <span className="inline-block rounded-xl px-3 py-1 text-sm sm:text-base font-bold bg-green-100 text-green-800 border border-green-200 shadow-xs">
           Search Results: {searchValue}

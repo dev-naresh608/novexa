@@ -14,7 +14,7 @@ function Earnings() {
   ];
 
   return (
-    <div className="bg-white/40 p-2.5 sm:p-6 lg:p-7 space-y-4 max-w-4xl mx-auto font-sans pb-24 md:pb-8">
+    <div className="space-y-4 font-sans">
       {/* Header */}
       <div className="bg-white rounded-2xl border border-gray-200/90 p-4 sm:p-6 shadow-xs flex items-center justify-between gap-3">
         <div className="flex items-center gap-3 sm:gap-4">
@@ -37,7 +37,7 @@ function Earnings() {
       </div>
 
       {/* Grid of Earnings */}
-      <div className="grid grid-cols-2 gap-3 sm:gap-4">
+      <div className="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
         {earningBreakdown.map((item, idx) => (
           <div
             key={idx}

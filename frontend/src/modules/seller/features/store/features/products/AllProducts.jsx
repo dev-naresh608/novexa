@@ -98,7 +98,7 @@ function AllProducts() {
       <div
         aria-hidden="true"
         className={`py-0 min-h-screen select-none pointer-events-none space-y-4 ${
-          isLogin ? "" : "px-3 sm:px-8 mt-2 sm:mt-4 mb-10 max-w-7xl mx-auto w-full"
+          isLogin ? "" : "mb-10"
         }`}
       >
         {/* Shimmer Breadcrumb */}
@@ -130,7 +130,7 @@ function AllProducts() {
   return (
     <div
       className={`py-0 min-h-screen ${
-        isLogin ? "" : "px-3 sm:px-8 mt-2 sm:mt-4 mb-10 max-w-7xl mx-auto w-full"
+        isLogin ? "" : "mb-10"
       }`}
     >
       {/* Breadcrumbs - horizontally scrollable without breaking on small screens */}

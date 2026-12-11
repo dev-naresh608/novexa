@@ -154,7 +154,11 @@ function DriverActiveOrders() {
             </span>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div
+            className={`grid grid-cols-1 gap-4 ${
+              availableRequests.length > 1 ? "md:grid-cols-2" : ""
+            }`}
+          >
             {availableRequests.map((req) => {
               const reqId = req._id;
               const storeName = req.store_name || "Store";
@@ -242,7 +246,11 @@ function DriverActiveOrders() {
             <p className="text-xs text-gray-500 mt-1">Accept new delivery requests above to start trips.</p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div
+            className={`grid grid-cols-1 gap-4 ${
+              activeOrders.length > 1 ? "md:grid-cols-2" : ""
+            }`}
+          >
             {activeOrders.map((order) => {
               const orderId = order._id || order.orderId;
               const status = order.order_status || "processing";

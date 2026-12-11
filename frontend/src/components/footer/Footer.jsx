@@ -30,7 +30,7 @@ function Footer() {
     <footer className="bg-[#0F1C15] text-gray-300">
       {/* Newsletter strip */}
       <div className="border-b border-white/10">
-        <div className="max-w-7xl mx-auto px-5 sm:px-10 py-8 sm:py-10 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+        <div className="max-w-[100rem] mx-auto px-5 sm:px-10 py-8 sm:py-10 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
           <div>
             <p className="text-white text-xl sm:text-2xl font-semibold">
               Get fresh deals in your inbox
@@ -68,7 +68,7 @@ function Footer() {
       </div>
 
       {/* Main links */}
-      <div className="max-w-7xl mx-auto px-5 sm:px-10 py-10 sm:py-12 grid grid-cols-2 lg:grid-cols-5 gap-x-6 gap-y-10 sm:gap-10">
+      <div className="max-w-[100rem] mx-auto px-5 sm:px-10 py-10 sm:py-12 grid grid-cols-2 lg:grid-cols-5 gap-x-6 gap-y-10 sm:gap-10">
         {/* Brand column */}
         <div className="col-span-2">
           <Link to="/" className="inline-flex items-center">
@@ -227,7 +227,7 @@ function Footer() {
 
       {/* Bottom bar */}
       <div className="border-t border-white/10">
-        <div className="max-w-7xl mx-auto px-5 sm:px-10 py-5 flex flex-col-reverse sm:flex-row items-center justify-between gap-4">
+        <div className="max-w-[100rem] mx-auto px-5 sm:px-10 py-5 flex flex-col-reverse sm:flex-row items-center justify-between gap-4">
           <p className="text-xs text-gray-500">
             © {new Date().getFullYear()} Novexa. All rights reserved.
           </p>

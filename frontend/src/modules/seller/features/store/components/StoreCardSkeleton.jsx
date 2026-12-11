@@ -87,7 +87,7 @@ export const StoresPageSkeleton = () => {
         </div>
 
         <div className="flex flex-col sm:flex-row gap-2.5">
-          <div className="flex-1 h-10 bg-gray-100/90 border border-gray-200/60 rounded-xl skeleton-shimmer" />
+          <div className="sm:flex-1 h-10 bg-gray-100/90 border border-gray-200/60 rounded-xl skeleton-shimmer" />
           <div className="w-full sm:w-36 h-10 bg-gray-100/90 border border-gray-200/60 rounded-xl skeleton-shimmer shrink-0" />
         </div>
       </div>

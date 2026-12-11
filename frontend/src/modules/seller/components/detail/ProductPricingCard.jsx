@@ -7,6 +7,7 @@ function ProductPricingCard({
   formData,
   onChange,
   product,
+  canManage,
 }) {
   const costPrice = isEditing ? Number(formData.product_cost_price) : Number(product?.product_cost_price);
   const sellingPrice = isEditing ? Number(formData.product_selling_price) : Number(product?.product_selling_price);
@@ -23,10 +24,11 @@ function ProductPricingCard({
 
   return (
     <SectionCard className="p-6">
-      <SectionLabel className="mb-4">Pricing & Revenue</SectionLabel>
+      <SectionLabel className="mb-4">{canManage ? "Pricing & Revenue" : "Pricing"}</SectionLabel>
 
       <div className="space-y-4">
-        {/* Cost Price */}
+        {/* Cost Price (private to the seller) */}
+        {canManage && (
         <div className="flex justify-between items-center pb-3 border-b border-gray-100">
           <div className="flex items-center gap-2 text-gray-500 text-xs">
             <IndianRupee size={16} className="text-gray-400" />
@@ -51,6 +53,8 @@ function ProductPricingCard({
             )}
           </div>
         </div>
+
+        )}
 
         {/* Selling Price */}
         <div className="flex justify-between items-center pb-3 border-b border-gray-100">
@@ -147,7 +151,8 @@ function ProductPricingCard({
         {/* Dynamic Financial Insights */}
         {!isEditing && (
           <div className="pt-2 space-y-2">
-            {/* Profit Margin Info */}
+            {/* Profit Margin Info (private to the seller) */}
+            {canManage && (
             <div className="flex items-center justify-between text-xs p-2.5 rounded-xl bg-green-50/50 border border-green-100">
               <div className="flex items-center gap-1.5 text-green-800 font-medium">
                 <TrendingUp size={14} />
@@ -157,6 +162,8 @@ function ProductPricingCard({
                 ₹{profit.toFixed(2)} ({profitPercentage.toFixed(0)}%)
               </span>
             </div>
+
+            )}
 
             {/* Offer Discount Info */}
             {isOfferAvailable && (

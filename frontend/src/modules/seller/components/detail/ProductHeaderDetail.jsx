@@ -26,6 +26,7 @@ function ProductHeaderDetail({
   isOfferAvailable,
   showInMenu,
   onDelete,
+  canManage,
 }) {
   const navigate = useNavigate();
 
@@ -35,11 +36,11 @@ function ProductHeaderDetail({
         {/* Back to Products navigation */}
         <div>
           <button
-            onClick={() => navigate("/product-list")}
+            onClick={() => navigate(canManage ? "/product-list" : -1)}
             className="flex items-center gap-1.5 text-green-700 hover:text-green-800 font-semibold transition-colors duration-150"
           >
             <ArrowLeftIcon size={18} strokeWidth={2.5} />
-            <span className="text-sm">Back to Menu</span>
+            <span className="text-sm">{canManage ? "Back to Menu" : "Back"}</span>
           </button>
         </div>
 
@@ -96,6 +97,7 @@ function ProductHeaderDetail({
           </div>
 
           {/* Action buttons */}
+          {canManage && (
           <div className="flex items-center gap-2 w-full sm:w-auto">
             {isEditing ? (
               <>
@@ -136,6 +138,7 @@ function ProductHeaderDetail({
               </div>
             )}
           </div>
+          )}
         </div>
       </div>
     </SectionCard>

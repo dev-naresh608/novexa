@@ -165,7 +165,7 @@ export const OrdersPageSkeleton = () => {
   const commonCss = "bg-white rounded-2xl border border-gray-200/90 shadow-xs";
 
   return (
-    <div className="space-y-4 font-sans max-w-7xl mx-auto">
+    <div className="space-y-4 font-sans">
       {/* 4 Dashboard Stat Cards */}
       <OrdersStatsSkeleton />
 

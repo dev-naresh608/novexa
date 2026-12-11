@@ -17,7 +17,7 @@ export const CustomerActiveOrdersSkeleton = () => {
       </div>
 
       {/* 2-3 Active Order Cards */}
-      <div className="space-y-4">
+      <div className="grid grid-cols-1 2xl:grid-cols-2 gap-4">
         {[1, 2].map((i) => (
           <div
             key={i}

@@ -28,13 +28,13 @@ export function PostMeta({ author, date, readTime }) {
   );
 }
 
-export function FeaturedCard({ post }) {
+export function FeaturedCard({ post, wide = false }) {
   return (
     <Link
       to={`/blog/${post.slug}`}
-      className="group relative flex flex-col overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-green-500 focus-visible:outline-offset-2 transition-shadow duration-300"
+      className={`group relative flex flex-col ${wide ? "lg:flex-row" : ""} overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-green-500 focus-visible:outline-offset-2 transition-shadow duration-300`}
     >
-      <div className="relative h-52 sm:h-64 lg:h-80 overflow-hidden">
+      <div className={`relative h-52 sm:h-64 lg:h-80 overflow-hidden ${wide ? "lg:w-3/5 shrink-0" : ""}`}>
         <img
           src={post.image}
           alt={post.title}
@@ -46,7 +46,7 @@ export function FeaturedCard({ post }) {
         </div>
       </div>
 
-      <div className="flex flex-col p-5 sm:p-6">
+      <div className={`flex flex-col p-5 sm:p-6 ${wide ? "lg:justify-center lg:p-10" : ""}`}>
         <h3 className="text-xl sm:text-2xl font-bold text-gray-900 leading-snug group-hover:text-green-700 transition-colors">
           {post.title}
         </h3>

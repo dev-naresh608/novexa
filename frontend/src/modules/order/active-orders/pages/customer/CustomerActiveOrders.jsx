@@ -125,7 +125,7 @@ function CustomerActiveOrders() {
   };
 
   return (
-    <div className="space-y-4 font-sans max-w-5xl mx-auto">
+    <div className="space-y-4 font-sans">
       {/* HEADER CARD */}
       <div className="flex items-center justify-between">
         <div>
@@ -137,7 +137,12 @@ function CustomerActiveOrders() {
         </span>
       </div>
 
-      {/* ORDERS */}
+      {/* ORDERS - two per row on wide screens */}
+      <div
+        className={`grid grid-cols-1 gap-4 ${
+          activeOrders.length > 1 ? "2xl:grid-cols-2" : ""
+        }`}
+      >
       {activeOrders.map((order, index) => {
         const orderId = order._id || order.id || order.orderId;
         const storeName = order.store_name || order.storeName || "Store";
@@ -161,12 +166,12 @@ function CustomerActiveOrders() {
           <div
             key={orderId || index}
             onClick={() => navigate(`/orders/${orderId}`)}
-            className="bg-white rounded-2xl hover:shadow-lg transition-all duration-200 border border-gray-200 overflow-hidden cursor-pointer group"
+            className="bg-white rounded-2xl hover:shadow-lg transition-all duration-200 border border-gray-200 overflow-hidden cursor-pointer group flex flex-col"
           >
             {/* TOP */}
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b p-4 bg-gray-50/50 group-hover:bg-green-50/20 transition-colors">
               <div className="font-medium w-full">
-                <div className="flex items-center justify-between w-full mb-2">
+                <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 w-full mb-2">
                   <div className="text-xs flex flex-wrap gap-2 text-gray-600">
                     <span className={styleFlex}>
                       <Store size={15} />
@@ -184,7 +189,7 @@ function CustomerActiveOrders() {
                     </span>
                   </div>
 
-                  <div className="flex items-center gap-1.5 text-xs font-semibold text-green-700 group-hover:text-green-800">
+                  <div className="flex items-center gap-1.5 whitespace-nowrap text-xs font-semibold text-green-700 group-hover:text-green-800">
                     <span>View Full Details</span>
                     <ChevronRight size={15} className="group-hover:translate-x-0.5 transition-transform" />
                   </div>
@@ -265,7 +270,7 @@ function CustomerActiveOrders() {
             </div>
 
             {/* ITEMS */}
-            <div className="p-4 space-y-4">
+            <div className="p-4 space-y-4 flex-1">
               {items.map((item, itemIdx) => (
                 <div
                   key={item._id || itemIdx}
@@ -339,6 +344,7 @@ function CustomerActiveOrders() {
           </div>
         );
       })}
+      </div>
     </div>
   );
 }

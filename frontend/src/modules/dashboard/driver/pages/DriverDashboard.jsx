@@ -58,7 +58,7 @@ function DriverDashboard() {
     "bg-white rounded-2xl border border-gray-200/90 p-4 sm:p-5 shadow-xs";
 
   return (
-    <div className="bg-white/40 p-2.5 sm:p-6 lg:p-7 space-y-3.5 sm:space-y-5 max-w-7xl mx-auto font-sans pb-24 md:pb-8">
+    <div className="space-y-3.5 sm:space-y-5 font-sans">
       {/* ===== TOP DRIVER INFO BANNER ===== */}
       <div className={commonCardCss}>
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3.5 sm:gap-4">

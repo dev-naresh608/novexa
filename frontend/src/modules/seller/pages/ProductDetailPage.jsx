@@ -216,8 +216,13 @@ function ProductDetailPage() {
     );
   }
 
+  // Only the seller who owns this product can manage it
+  const canManage =
+    currentUser?.role === "seller" &&
+    String(product.store_id) === String(currentUser?.store_id);
+
   return (
-    <div className="space-y-5 max-w-7xl mx-auto px-4 py-2">
+    <div className="space-y-4 sm:space-y-5">
       {/* Header component */}
       <ProductHeaderDetail
         productName={isEditing ? formData.product_name : product.product_name}
@@ -230,13 +235,14 @@ function ProductDetailPage() {
         isOfferAvailable={isEditing ? formData.is_offer_available : product.is_offer_available}
         showInMenu={isEditing ? formData.show_in_menu : product.show_in_menu}
         onDelete={handleDelete}
+        canManage={canManage}
       />
 
       {/* Grid Layout (like OrderDetailPage) */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         {/* Left Side: Product Specs & Image (colspan 8) */}
         <div className="lg:col-span-8 space-y-5">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5 [&>div>*]:h-full">
             <div>
               <ProductImageCard
                 productUrl={product.product_url}
@@ -267,6 +273,7 @@ function ProductDetailPage() {
         <div className="lg:col-span-4 space-y-5">
           <div>
             <ProductPricingCard
+              canManage={canManage}
               isEditing={isEditing}
               formData={formData}
               onChange={handleChange}

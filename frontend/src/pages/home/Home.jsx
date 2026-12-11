@@ -52,7 +52,7 @@ function Home() {
           <Category />
           <BlogSection />
           <section className="px-4 sm:px-6 lg:px-10 py-10 sm:py-14 bg-gray-50/80">
-            <div className="mx-auto max-w-6xl flex flex-col md:flex-row gap-8 md:gap-12 bg-gradient-to-br from-sky-100 to-blue-200 rounded-3xl p-5 sm:p-8 lg:p-10 md:items-center shadow-sm">
+            <div className="mx-auto max-w-[100rem] flex flex-col md:flex-row gap-8 md:gap-12 bg-gradient-to-br from-sky-100 to-blue-200 rounded-3xl p-5 sm:p-8 lg:p-10 md:items-center shadow-sm">
               {/* left  */}
               <div className="w-full md:w-1/2 shrink-0">
                 <img src={bottom_banner} alt="bottom banner image" className="w-full h-auto rounded-2xl object-contain" />
@@ -92,7 +92,7 @@ function Home() {
     // For public routes (/stores, /cart, /product/:id, etc.) when NOT logged in:
     return (
       <div className="h-full flex flex-col bg-gray-50 overflow-y-auto custom-scrollbar">
-        <main className="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6">
+        <main className="flex-1 max-w-[100rem] w-full mx-auto p-4 sm:px-6 sm:py-6 lg:px-10">
           <Suspense fallback={<PageLoader />}>
             <Outlet />
           </Suspense>

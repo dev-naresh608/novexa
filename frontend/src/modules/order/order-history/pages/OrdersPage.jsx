@@ -137,7 +137,7 @@ function Orders() {
   const commonCss = "bg-white rounded-2xl border border-gray-200/90 shadow-xs";
 
   return (
-    <div className="space-y-4 font-sans max-w-7xl mx-auto">
+    <div className="space-y-4 font-sans">
       {/* Active Orders Banner */}
       {summaryStats?.active > 0 && (
         <div className="bg-gradient-to-r from-emerald-50 via-teal-50 to-emerald-50 border border-emerald-200/80 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
@@ -173,7 +173,7 @@ function Orders() {
 
       {/* ================= HEADER CARDS ================= */}
       <div className={`${commonCss} p-3`}>
-        <div className="flex items-center gap-3 overflow-x-auto">
+        <div className="flex lg:grid lg:grid-cols-5 items-center gap-3 overflow-x-auto">
           {dashboardCards.map((card, i) => (
             <DashboardCard
               key={card.id || i}

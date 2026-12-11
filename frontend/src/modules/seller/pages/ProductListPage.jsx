@@ -301,7 +301,7 @@ function ProductListPage() {
   }
 
   return (
-    <div className="space-y-3.5 font-sans max-w-7xl mx-auto px-1 sm:px-2 py-1">
+    <div className="space-y-3.5 font-sans">
       {/* ================= 1. PAGE HEADER (ONE-LINE CLEAN LAYOUT) ================= */}
       <div className="bg-white rounded-2xl border border-gray-200/90 p-4 sm:p-5 shadow-xs">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3.5">

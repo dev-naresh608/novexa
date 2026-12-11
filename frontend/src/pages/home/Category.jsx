@@ -58,7 +58,7 @@ function Category() {
     categories.length > showCategoriesAsScreen.length || showAllCategoryEnable;
 
   return (
-    <section className="px-4 sm:px-6 lg:px-10 py-10 sm:py-14 max-w-7xl mx-auto font-sans">
+    <section className="px-4 sm:px-6 lg:px-10 py-10 sm:py-14 w-full max-w-[100rem] mx-auto font-sans">
       {/* Category Section Header */}
       <div className="flex items-end justify-between mb-6 sm:mb-8">
         <div>

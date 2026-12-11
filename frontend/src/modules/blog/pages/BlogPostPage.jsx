@@ -50,8 +50,8 @@ function BlogPostPage() {
   const related = getRelatedPosts(post);
 
   return (
-    <div className="py-2 sm:py-4">
-      <article className="max-w-3xl mx-auto">
+    <div className="py-2 sm:py-4 grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_20rem] gap-x-10 gap-y-10 items-start">
+      <article className="min-w-0">
         <Link
           to="/blog"
           className="flex w-fit items-center gap-1.5 text-sm font-semibold text-gray-600 hover:text-green-700 transition-colors mb-5"
@@ -79,7 +79,7 @@ function BlogPostPage() {
           />
         </div>
 
-        <div className="mt-4 text-[15px] sm:text-base">
+        <div className="mt-4 text-[15px] sm:text-base max-w-4xl">
           {post.body.map((block, i) => (
             <Block key={i} block={block} />
           ))}
@@ -87,11 +87,11 @@ function BlogPostPage() {
       </article>
 
       {related.length > 0 && (
-        <section className="mt-12 sm:mt-16 border-t border-gray-200 pt-8 sm:pt-10">
-          <h2 className="text-xl sm:text-2xl font-bold text-gray-900 mb-6">
+        <section className="border-t xl:border-t-0 border-gray-200 pt-8 xl:pt-0">
+          <h2 className="text-xl sm:text-2xl font-bold text-gray-900 pb-5">
             Keep reading
           </h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-3 xl:grid-cols-1 gap-6">
             {related.map((p) => (
               <PostCard key={p.id} post={p} />
             ))}

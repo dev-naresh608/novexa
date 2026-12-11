@@ -5,8 +5,8 @@ export default function EmptyCart() {
   const navigate = useNavigate();
 
   return (
-    <section className="flex min-h-screen flex-col items-center justify-center">
-      <h2 className="text-lg font-semibold text-gray-500">
+    <section className="flex min-h-[70vh] flex-col items-center justify-center">
+      <h2 className="flex flex-col items-center gap-2 text-lg font-semibold text-gray-500">
         <ShoppingCartIcon size={120} />
         {/* Your Cart is Empty 🛒 */}
         <span>Your Cart is Empty</span>

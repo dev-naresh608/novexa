@@ -148,12 +148,12 @@ function AddProduct() {
   };
 
   return (
-    <div className="min-w-[300px] max-w-[500px]">
+    <div className="font-sans">
       <form
         onSubmit={handleSubmit}
-        className="font-semibold text-sm w-full p-3 rounded-md space-y-3 border border-gray-300"
+        className="bg-white font-semibold text-sm w-full p-4 sm:p-6 rounded-2xl border border-gray-200/90 shadow-xs grid grid-cols-1 lg:grid-cols-[minmax(260px,1fr)_2fr] gap-x-8 gap-y-5"
       >
-        <div>
+        <div className="lg:col-span-2 space-y-2">
           <button
             type="button"
             onClick={() => navigate("/product-list")}
@@ -162,24 +162,24 @@ function AddProduct() {
             <ArrowLeftIcon size={18} strokeWidth={2.5} />
             <span className="text-sm">Back to Menu</span>
           </button>
+          <p>Please add products related to the: {currentUser.store_type}</p>
         </div>
-        <p>Please add products related to the: {currentUser.store_type}</p>
 
         {/* ================= PRODUCT IMAGE ================= */}
         <div>
-          <p>Product Image</p>
+          <p className="mb-1.5">Product Image</p>
 
-          <div className="w-max relative group">
+          <div className="relative group">
             <div className="text-sm text-gray-500 overflow-hidden">
-              <div className="border border-dashed active:scale-95 border-gray-400 h-20 w-24 flex flex-col items-center justify-center bg-gray-200 relative overflow-hidden">
+              <div className="border border-dashed active:scale-[0.99] border-gray-400 rounded-2xl h-48 sm:h-64 lg:h-80 w-full flex flex-col items-center justify-center bg-gray-100 hover:bg-gray-50 transition relative overflow-hidden">
                 {productImg === null ? (
                   <label className="cursor-pointer w-full h-full flex flex-col items-center justify-center">
                     {/* UPLOAD SVG */}
                     <svg
                       xmlns="http://www.w3.org/2000/svg"
-                      height="27px"
+                      height="40px"
                       viewBox="0 -960 960 960"
-                      width="27px"
+                      width="40px"
                       fill="#666666"
                     >
                       <path d="M260-180q-82.92 0-141.46-57.53Q60-295.06 60-378.15q0-74.54 47.96-131.12t118.96-67.04Q246.15-666 317.12-723q70.96-57 162.88-57 108.64 0 184.32 75.68Q740-628.64 740-520v20h12.31q63.23 4.92 105.46 50.85Q900-403.23 900-340q0 66.92-46.15 113.46Q807.69-180 740.77-180H522.31Q492-180 471-201q-21-21-21-51.31v-219.08l-74 72.77-42.15-41.76L480-586.54l146.15 146.16L584-398.62l-74-72.77v219.08q0 4.62 3.85 8.46 3.84 3.85 8.46 3.85H740q42 0 71-29t29-71q0-42-29-71t-71-29h-60v-80q0-83-58.5-141.5T480-720q-83 0-141.5 58.5T280-520h-20.77q-56.85 0-98.04 41Q120-438 120-380t41 99q41 41 99 41h100v60H260Zm220-270Z" />
@@ -200,11 +200,11 @@ function AddProduct() {
                     <img
                       src={productImg}
                       alt="preview"
-                      className="w-full h-full object-contain z-[50]"
+                      className="w-full h-full object-contain p-3 z-[50]"
                     />
 
                     {/* DELETE IMAGE */}
-                    <div className="absolute z-[60] top-0 right-0">
+                    <div className="absolute z-[60] top-3 right-3 bg-white rounded-lg p-1 shadow-sm flex">
                       <button
                         type="button"
                         className="outline-none"
@@ -231,6 +231,7 @@ function AddProduct() {
           </div>
         </div>
 
+        <div className="space-y-4">
         {/* ================= PRODUCT NAME ================= */}
         <div>
           <p>Product Name</p>
@@ -242,7 +243,7 @@ function AddProduct() {
             onChange={handleChange}
             required
             placeholder="Type here..."
-            className="bg-transparent h-8 w-full outline-none border border-gray-600 rounded-md py-1 px-2"
+            className="bg-white w-full outline-none border border-gray-300 focus:border-green-600 focus:ring-1 focus:ring-green-600 rounded-xl py-2.5 px-3 mt-1.5"
           />
         </div>
 
@@ -259,7 +260,7 @@ function AddProduct() {
               onChange={handleChange}
               required
               placeholder="Type here..."
-              className="bg-transparent w-full outline-none border border-gray-600 rounded-md py-1 px-2"
+              className="bg-white w-full outline-none border border-gray-300 focus:border-green-600 focus:ring-1 focus:ring-green-600 rounded-xl py-2.5 px-3 mt-1.5"
             />
           </div>
 
@@ -270,7 +271,7 @@ function AddProduct() {
               name="product_weight_type"
               value={formData.product_weight_type}
               onChange={handleChange}
-              className="bg-transparent outline-none border border-gray-400 rounded-md py-1 px-2 w-full"
+              className="bg-white w-full outline-none border border-gray-300 focus:border-green-600 focus:ring-1 focus:ring-green-600 rounded-xl py-2.5 px-3 mt-1.5"
             >
               <option value="none">Select Weight Type</option>
 
@@ -288,7 +289,7 @@ function AddProduct() {
         </div>
 
         {/* ================= PRODUCT PRICING ================= */}
-        <div className="flex items-center gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-5">
           <div className="w-full">
             <p>Product Cost Price (₹)</p>
 
@@ -299,7 +300,7 @@ function AddProduct() {
               onChange={handleChange}
               required
               placeholder="0"
-              className="bg-transparent w-full outline-none border border-gray-600 rounded-md py-1 px-2"
+              className="bg-white w-full outline-none border border-gray-300 focus:border-green-600 focus:ring-1 focus:ring-green-600 rounded-xl py-2.5 px-3 mt-1.5"
             />
           </div>
 
@@ -313,7 +314,7 @@ function AddProduct() {
               onChange={handleChange}
               required
               placeholder="0"
-              className="bg-transparent w-full outline-none border border-gray-600 rounded-md py-1 px-2"
+              className="bg-white w-full outline-none border border-gray-300 focus:border-green-600 focus:ring-1 focus:ring-green-600 rounded-xl py-2.5 px-3 mt-1.5"
             />
           </div>
 
@@ -326,7 +327,7 @@ function AddProduct() {
               value={formData.product_offer_price}
               onChange={handleChange}
               placeholder="0"
-              className="bg-transparent w-full outline-none border border-gray-600 rounded-md py-1 px-2"
+              className="bg-white w-full outline-none border border-gray-300 focus:border-green-600 focus:ring-1 focus:ring-green-600 rounded-xl py-2.5 px-3 mt-1.5"
             />
           </div>
         </div>
@@ -336,13 +337,13 @@ function AddProduct() {
           <p>Product Description</p>
 
           <textarea
-            rows={3}
+            rows={5}
             name="product_description"
             value={formData.product_description}
             onChange={handleChange}
             required
             placeholder="Type here..."
-            className="bg-transparent w-full outline-none border border-gray-600 rounded-md py-1 px-2"
+            className="bg-white w-full outline-none border border-gray-300 focus:border-green-600 focus:ring-1 focus:ring-green-600 rounded-xl py-2.5 px-3 mt-1.5"
           />
         </div>
 
@@ -384,7 +385,7 @@ function AddProduct() {
           <button
             type="submit"
             disabled={isUploading}
-            className={`active:scale-95 px-5 w-[60%] m-auto py-1.5 rounded-md hover:shadow-lg text-white font-medium flex items-center justify-center gap-2 duration-150 ${
+            className={`active:scale-95 px-5 flex-1 py-2.5 rounded-xl hover:shadow-lg text-white font-medium flex items-center justify-center gap-2 duration-150 ${
               isUploading ? "bg-green-700 cursor-not-allowed opacity-80" : "bg-green-600 hover:bg-green-700"
             }`}
           >
@@ -421,12 +422,13 @@ function AddProduct() {
             type="button"
             disabled={isUploading}
             onClick={resetForm}
-            className={`active:scale-95 px-5 w-[60%] m-auto py-1.5 text-white rounded-md hover:shadow-lg font-medium duration-150 ${
+            className={`active:scale-95 px-5 flex-1 py-2.5 text-white rounded-xl hover:shadow-lg font-medium duration-150 ${
               isUploading ? "bg-red-700 opacity-60 cursor-not-allowed" : "bg-red-600 hover:bg-red-700"
             }`}
           >
             Reset Data
           </button>
+        </div>
         </div>
       </form>
     </div>

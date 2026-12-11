@@ -39,7 +39,7 @@ function Hero() {
         <div className="pointer-events-none absolute -right-16 -top-16 w-64 h-64 lg:w-96 lg:h-96 rounded-full bg-green-200/40 blur-3xl" />
         <div className="pointer-events-none absolute -left-10 bottom-0 w-40 h-40 lg:w-72 lg:h-72 rounded-full bg-yellow-300/30 blur-3xl" />
 
-        <div className="relative mx-auto max-w-7xl grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-12 items-center">
+        <div className="relative mx-auto max-w-[100rem] grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-12 items-center">
           {/* left content */}
           <div className="space-y-5 sm:space-y-6 text-center lg:text-left flex flex-col items-center lg:items-start">
             <span className="inline-flex max-w-full items-center gap-1.5 text-[11px] sm:text-xs font-semibold uppercase tracking-wide text-green-700 bg-white/70 border border-green-200 rounded-full px-3 py-1.5 backdrop-blur-sm">
@@ -105,7 +105,7 @@ function Hero() {
 
           {/* right content */}
           <div className="relative flex justify-center lg:justify-end mt-2 lg:mt-0 pb-4">
-            <div className="relative w-full max-w-[260px] min-[400px]:max-w-[300px] sm:max-w-sm md:max-w-md lg:max-w-lg">
+            <div className="relative w-full max-w-[260px] min-[400px]:max-w-[300px] sm:max-w-sm md:max-w-md lg:max-w-lg 2xl:max-w-2xl">
               <img
                 src={heroBannerImage}
                 fetchPriority="high"
