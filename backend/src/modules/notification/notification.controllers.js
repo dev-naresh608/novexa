@@ -67,7 +67,7 @@ export const handleGetUnreadNotifications = async (req, res) => {
 export const handleMarkAsRead = async (req, res) => {
   try {
     const { notificationId } = req.params;
-    const { userId } = req.body;
+    const userId = req.user.sub;
 
     if (!notificationId) {
       return res.status(400).json({
@@ -94,7 +94,7 @@ export const handleMarkAsRead = async (req, res) => {
 export const handleMarkAsUnread = async (req, res) => {
   try {
     const { notificationId } = req.params;
-    const { userId } = req.body;
+    const userId = req.user.sub;
 
     if (!notificationId) {
       return res.status(400).json({
@@ -142,7 +142,7 @@ export const handleMarkAllAsRead = async (req, res) => {
 export const handleDeleteNotification = async (req, res) => {
   try {
     const { notificationId } = req.params;
-    const { userId } = req.query;
+    const userId = req.user.sub;
 
     if (!notificationId) {
       return res.status(400).json({
@@ -190,8 +190,16 @@ export const handleClearNotifications = async (req, res) => {
 
 export const handleCreateNotification = async (req, res) => {
   try {
-    const { recipient, sender, title, message, type, link, metadata } =
+    const { recipient, title, message, type, link, metadata } =
       req.body;
+
+    // Notifications for other people are only created by the server itself.
+    if (recipient && String(recipient) !== String(req.user.sub)) {
+      return res.status(403).json({
+        success: false,
+        message: "You can only create notifications for yourself",
+      });
+    }
 
     if (!recipient || !title || !message) {
       return res.status(400).json({
@@ -202,7 +210,7 @@ export const handleCreateNotification = async (req, res) => {
 
     const result = await createNotificationSvc({
       recipient,
-      sender,
+      sender: req.user.sub,
       title,
       message,
       type,

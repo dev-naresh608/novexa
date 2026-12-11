@@ -1,5 +1,8 @@
 import { config } from "./configs/config.js";
 
+// Saving an address or registering a store must not hang on a slow map service.
+const GEOCODE_TIMEOUT_MS = 2500;
+
 export async function findAddress(userAddress) {
   if (!userAddress || typeof userAddress !== "string" || !userAddress.trim()) {
     return {
@@ -17,6 +20,7 @@ export async function findAddress(userAddress) {
     try {
       const response = await fetch(
         `https://api.openrouteservice.org/geocode/search?api_key=${apiKey}&text=${encodeURIComponent(userAddress.trim())}`,
+        { signal: AbortSignal.timeout(GEOCODE_TIMEOUT_MS) },
       );
 
       if (response.ok) {
@@ -40,6 +44,7 @@ export async function findAddress(userAddress) {
     const response = await fetch(
       `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(userAddress.trim())}&format=json&limit=1`,
       {
+        signal: AbortSignal.timeout(GEOCODE_TIMEOUT_MS),
         headers: {
           "User-Agent": "Novexa-App/1.0",
         },
@@ -89,6 +94,7 @@ export async function reverseGeocode(latitude, longitude) {
     try {
       const response = await fetch(
         `https://api.openrouteservice.org/geocode/reverse?api_key=${apiKey}&point.lat=${lat}&point.lon=${lon}&size=1`,
+        { signal: AbortSignal.timeout(GEOCODE_TIMEOUT_MS) },
       );
       if (response.ok) {
         const data = await response.json();
@@ -114,6 +120,7 @@ export async function reverseGeocode(latitude, longitude) {
     const response = await fetch(
       `https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lon}&format=json`,
       {
+        signal: AbortSignal.timeout(GEOCODE_TIMEOUT_MS),
         headers: {
           "User-Agent": "Novexa-App/1.0",
         },

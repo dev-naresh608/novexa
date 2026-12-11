@@ -31,7 +31,11 @@ export const addOrderSvc = async (o) => {
       }
     }
 
-    if (sellerRecord && sellerRecord.is_store_open === false) {
+    if (!sellerRecord) {
+      return { success: false, message: "Store not found" };
+    }
+
+    if (sellerRecord.is_store_open === false) {
       return {
         success: false,
         message: `"${sellerRecord.store_name || "This store"}" is currently inactive/closed and not accepting orders.`,
@@ -52,9 +56,9 @@ export const addOrderSvc = async (o) => {
     const order = await Order.create({
       customer_id: o.customerId,
       store_id: sellerStoreId,
-      store_name: o.store_name,
+      store_name: sellerRecord.store_name,
       order_address: o.order_address,
-      store_address: o.store_address,
+      store_address: sellerRecord.store_address,
       customer_name: customer_name || "Customer",
       customer_phone: customer_phone || "",
       customer_email: o.email || "",

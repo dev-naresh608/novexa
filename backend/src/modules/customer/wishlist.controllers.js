@@ -2,7 +2,8 @@ import Customer from "./customer.model.js";
 
 export const toggleWishlistStore = async (req, res) => {
   try {
-    const { userId, storeId } = req.body;
+    const userId = req.user.sub;
+    const { storeId } = req.body || {};
 
     if (!userId || !storeId) {
       return res.status(400).json({

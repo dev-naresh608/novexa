@@ -6,6 +6,10 @@
  * next/prev page flags, sorting, field selection, and population.
  */
 
+/** Escapes user input so it can be used safely inside a RegExp / $regex. */
+export const escapeRegex = (value) =>
+  String(value).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
 /**
  * Extract and sanitize pagination query parameters from Express Request
  *
@@ -44,7 +48,7 @@ export const getPaginationParams = (req = {}, defaults = {}) => {
     }
   }
 
-  const search = query.search ? String(query.search).trim() : "";
+  const search = query.search ? escapeRegex(String(query.search).trim().slice(0, 100)) : "";
 
   return { page, limit, skip, sort, search };
 };
@@ -90,7 +94,7 @@ export const paginate = async (modelOrQuery, filter = {}, options = {}) => {
     const lean = options.lean !== false;
 
     let query;
-    let totalItems = 0;
+    let countQuery;
 
     // Distinguish between Mongoose Model vs Query instance
     if (
@@ -98,10 +102,10 @@ export const paginate = async (modelOrQuery, filter = {}, options = {}) => {
       typeof modelOrQuery.find === "function" &&
       typeof modelOrQuery.countDocuments === "function"
     ) {
-      totalItems = await modelOrQuery.countDocuments(filter);
+      countQuery = modelOrQuery.countDocuments(filter);
       query = modelOrQuery.find(filter);
     } else if (modelOrQuery && modelOrQuery.model) {
-      totalItems = await modelOrQuery.model.countDocuments(filter);
+      countQuery = modelOrQuery.model.countDocuments(filter);
       query = modelOrQuery;
     } else {
       throw new Error("Invalid model or query passed to paginate helper");
@@ -114,7 +118,8 @@ export const paginate = async (modelOrQuery, filter = {}, options = {}) => {
 
     query = query.skip(skip).limit(limit);
 
-    const data = await query;
+    // Run both queries at once instead of one after the other.
+    const [data, totalItems] = await Promise.all([query, countQuery]);
     const totalPages = Math.ceil(totalItems / limit) || 1;
 
     return {

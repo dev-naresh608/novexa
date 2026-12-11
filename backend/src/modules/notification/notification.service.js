@@ -1,4 +1,5 @@
 import Notification from "./notification.model.js";
+import { escapeRegex } from "../../utils/pagination.js";
 
 /**
  * Create a new notification
@@ -51,7 +52,7 @@ export const getUserNotificationsSvc = async (
 ) => {
   try {
     const pageNum = Math.max(1, parseInt(page, 10) || 1);
-    const limitNum = Math.max(1, parseInt(limit, 10) || 10);
+    const limitNum = Math.min(100, Math.max(1, parseInt(limit, 10) || 10));
     const skip = (pageNum - 1) * limitNum;
 
     const query = { recipient: userId };
@@ -67,7 +68,7 @@ export const getUserNotificationsSvc = async (
     }
 
     if (search && search.trim()) {
-      const searchRegex = new RegExp(search.trim(), "i");
+      const searchRegex = new RegExp(escapeRegex(search.trim()), "i");
       query.$or = [{ title: searchRegex }, { message: searchRegex }];
     }
 
@@ -166,7 +167,7 @@ export const markAsReadSvc = async (notificationId, userId) => {
     const notification = await Notification.findOneAndUpdate(
       query,
       { isRead: true, readAt: new Date() },
-      { new: true },
+      { returnDocument: "after" },
     );
 
     if (!notification) {
@@ -192,7 +193,7 @@ export const markAsUnreadSvc = async (notificationId, userId) => {
     const notification = await Notification.findOneAndUpdate(
       query,
       { isRead: false, readAt: null },
-      { new: true },
+      { returnDocument: "after" },
     );
 
     if (!notification) {

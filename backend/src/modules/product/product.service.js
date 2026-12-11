@@ -97,7 +97,7 @@ export const updateProductSvc = async (product_id, store_id, updates) => {
       $set: filteredUpdates,
     },
     {
-      new: true,
+      returnDocument: "after",
       runValidators: true,
     },
   );

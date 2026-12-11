@@ -15,8 +15,9 @@ import notificationRouter from "./modules/notification/notification.routes.js";
 import wishlistRouter from "./modules/customer/wishlist.routes.js";
 import profileRouter from "./modules/profile/profile.routes.js";
 import driverRouter from "./modules/driver/driver.routes.js";
-import { stripeRouter, handleStripeWebhook } from "./modules/payment/index.js";
+import { stripeRouter, paymentRouter, handleStripeWebhook } from "./modules/payment/index.js";
 import { isAllowedClientOrigin } from "./utils/origin.js";
+import { healthRouter } from "./modules/keep-alive/index.js";
 
 const app = express();
 
@@ -74,6 +75,7 @@ app.get("/", (req, res) => {
 });
 
 // Mounted Routes
+app.use("/api/health", healthRouter);
 app.use("/api/auth", authRouter);
 app.use("/api/product", productRouter);
 app.use("/api/order", orderHistoryRouter);
@@ -87,6 +89,7 @@ app.use("/api/notification", notificationRouter);
 app.use("/api/wishlist", wishlistRouter);
 app.use("/api/profile", profileRouter);
 app.use("/api/payment", stripeRouter);
+app.use("/api/payment", paymentRouter);
 app.use("/api/stripe", stripeRouter);
 
 // 404 Handler for undefined routes
@@ -100,9 +103,9 @@ app.use((req, res) => {
 // Central Global Error Handler
 app.use((err, req, res, next) => {
   console.error("Server Error:", err);
-  const status = err.status || 500;
+  const status = err.status || (err.name === "MulterError" ? 400 : 500);
   const message =
-    process.env.NODE_ENV === "production"
+    process.env.NODE_ENV === "production" && status >= 500
       ? "Internal Server Error"
       : err.message || "Internal Server Error";
 

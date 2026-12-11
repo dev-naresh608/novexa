@@ -68,7 +68,7 @@ export const updateCartQtySvc = async (userId, productId, quantity) => {
   const item = await Cart.findOneAndUpdate(
     { customer_id: userId, product_id: productId },
     { $set: { quantity: Number(quantity) } },
-    { new: true },
+    { returnDocument: "after" },
   );
   return item;
 };
@@ -87,6 +87,8 @@ export const clearCartSvc = async (userId) => {
 };
 
 export const getCartItemSvc = async (productId) => {
-  const product = await Product.findById(productId);
+  const product = await Product.findById(productId)
+    .select("-product_cost_price")
+    .lean();
   return product;
 };

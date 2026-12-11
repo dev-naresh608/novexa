@@ -58,6 +58,16 @@ const orderSchema = new mongoose.Schema(
       enum: ["unassigned", "searching", "assigned", "no_driver_available"],
       default: "unassigned",
     },
+    // Set when a driver accepts the order, see payment/driverPay.service.js
+    delivery_distance_km: {
+      type: Number,
+    },
+    driver_earning: {
+      type: Number,
+    },
+    delivered_at: {
+      type: Date,
+    },
     rejected_driver_ids: [
       {
         type: mongoose.Schema.Types.ObjectId,

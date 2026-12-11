@@ -2,9 +2,32 @@ import Order from "../order.model.js";
 import Seller from "../../seller/seller.model.js";
 import User from "../../user/user.model.js";
 import Driver from "../../driver/driver.model.js";
+import { getOrderRole } from "../../../middlewares/authorize.middleware.js";
+import { attachDriverPaySvc } from "../../payment/driverPay.service.js";
 import { createNotificationSvc } from "../../notification/notification.service.js";
 
 const ACTIVE_STATUSES = ["pending", "preparing", "confirmed", "processing", "shipped", "ready", "out_for_delivery"];
+
+// Which statuses each party to an order may set
+const ALLOWED_STATUSES = {
+  customer: ["cancelled"],
+  seller: [
+    "preparing",
+    "confirmed",
+    "processing",
+    "ready",
+    "shipped",
+    "out_for_delivery",
+    "delivered",
+    "completed",
+    "rejected",
+    "cancelled",
+  ],
+  driver: ["shipped", "out_for_delivery", "delivered", "completed"],
+};
+
+const httpError = (status, message) =>
+  Object.assign(new Error(message), { status });
 
 // Helper to resolve seller user ID
 const getSellerUserId = async (storeId) => {
@@ -68,24 +91,52 @@ export const getActiveOrdersSvc = async (userId, role) => {
   return activeOrders || [];
 };
 
-export const updateOrderStatusSvc = async (orderId, updates) => {
+export const updateOrderStatusSvc = async (orderId, updates, user) => {
   const existingOrder = await Order.findById(orderId);
   if (!existingOrder) return null;
+
+  const orderRole = await getOrderRole(existingOrder, user);
+  if (!orderRole) {
+    throw httpError(403, "You don't have access to this order");
+  }
+
+  const knownStatuses = Order.schema.path("order_status").enumValues;
+  if (!knownStatuses.includes(updates.order_status)) {
+    throw httpError(400, "Invalid order status");
+  }
+  if (!ALLOWED_STATUSES[orderRole].includes(updates.order_status)) {
+    throw httpError(403, "You don't have permission to set this status");
+  }
+  if (!ACTIVE_STATUSES.includes(existingOrder.order_status)) {
+    throw httpError(
+      400,
+      existingOrder.order_status === "awaiting_payment"
+        ? "This order has not been paid yet"
+        : `This order is already ${existingOrder.order_status}`,
+    );
+  }
+  if (orderRole === "customer" && existingOrder.order_status !== "pending") {
+    throw httpError(400, "The store has already started on this order");
+  }
 
   // Block moving to ready/out_for_delivery if no driver is assigned!
   if (["ready", "shipped", "out_for_delivery"].includes(updates.order_status)) {
     if (!existingOrder.driver_id || existingOrder.driver_allocation_status !== "assigned") {
-      throw new Error("Cannot dispatch order without an assigned driver! Please wait for a driver to accept.");
+      throw httpError(400, "Cannot dispatch order without an assigned driver! Please wait for a driver to accept.");
     }
   }
 
   // If moving to preparing, trigger driver searching
-  if (updates.order_status === "preparing") {
+  if (updates.order_status === "preparing" && !existingOrder.driver_id) {
     updates.driver_allocation_status = "searching";
   }
 
+  if (["delivered", "completed"].includes(updates.order_status)) {
+    updates.delivered_at = new Date();
+  }
+
   const updatedOrder = await Order.findByIdAndUpdate(orderId, updates, {
-    new: true,
+    returnDocument: "after",
   });
 
   if (!updatedOrder) return null;
@@ -172,9 +223,12 @@ export const getAvailableDriverRequestsSvc = async (driverId) => {
     driver_id: null,
     driver_allocation_status: "searching",
     rejected_driver_ids: { $ne: driverId },
-  }).sort({ createdAt: -1 });
+  })
+    .sort({ createdAt: -1 })
+    .lean();
 
-  return requests || [];
+  // So the driver sees the distance and pay before accepting
+  return attachDriverPaySvc(requests);
 };
 
 // Driver accepts order
@@ -210,10 +264,33 @@ export const driverAcceptOrderSvc = async (orderId, driverId) => {
     vehicle_number: driverRecord?.vehicle_number || "MH-01-AB-1234",
   };
 
-  order.driver_id = driverId;
-  order.driver_allocation_status = "assigned";
-  order.driver_details = driverDetails;
-  await order.save();
+  // Lock the pay now, so later config changes don't affect this trip
+  const [{ delivery_distance_km, driver_earning }] = await attachDriverPaySvc([
+    order.toObject(),
+  ]);
+
+  // Atomic claim: if two drivers accept at the same moment, only one wins
+  const claimed = await Order.findOneAndUpdate(
+    {
+      _id: orderId,
+      driver_id: null,
+      driver_allocation_status: "searching",
+      order_status: { $in: ["preparing", "processing", "confirmed"] },
+    },
+    {
+      $set: {
+        driver_id: driverId,
+        driver_allocation_status: "assigned",
+        driver_details: driverDetails,
+        delivery_distance_km,
+        driver_earning,
+      },
+    },
+    { returnDocument: "after" },
+  );
+  if (!claimed) {
+    return { success: false, message: "This order is no longer available" };
+  }
 
   // Mark driver as busy
   await User.findByIdAndUpdate(driverId, { is_busy: true });
@@ -256,7 +333,7 @@ export const driverAcceptOrderSvc = async (orderId, driverId) => {
     metadata: { orderId: order._id },
   });
 
-  return { success: true, order };
+  return { success: true, order: claimed };
 };
 
 // Driver rejects order
@@ -312,10 +389,17 @@ export const driverRejectOrderSvc = async (orderId, driverId) => {
 };
 
 // Retry driver allocation
-export const retryDriverAllocationSvc = async (orderId) => {
+export const retryDriverAllocationSvc = async (orderId, user) => {
   const order = await Order.findById(orderId);
   if (!order) {
     return { success: false, message: "Order not found" };
+  }
+
+  if ((await getOrderRole(order, user)) !== "seller") {
+    return { success: false, status: 403, message: "You don't have access to this order" };
+  }
+  if (order.driver_id) {
+    return { success: false, message: "A driver is already assigned to this order" };
   }
 
   order.rejected_driver_ids = [];

@@ -13,7 +13,8 @@ import { paginate, getPaginationParams } from "../../utils/pagination.js";
 export const handleGetAllProducts = async (req, res) => {
   try {
     const { userId } = req.params;
-    const { page, limit, search } = getPaginationParams(req);
+    // The seller screens filter client-side, so return the whole catalogue.
+    const { page, limit, search } = getPaginationParams(req, { limit: 100 });
 
     if (!userId) {
       return res.status(400).json({
@@ -33,7 +34,7 @@ export const handleGetAllProducts = async (req, res) => {
     };
 
     if (search) {
-      filter.name = { $regex: search, $options: "i" };
+      filter.product_name = { $regex: search, $options: "i" };
     }
 
     const paginated = await paginate(Product, filter, { page, limit });
@@ -52,7 +53,8 @@ export const handleGetAllProducts = async (req, res) => {
 
 export const handleAddProduct = async (req, res) => {
   try {
-    const payload = req.body;
+    // Always the seller's own store, whatever store_id the client sent
+    const payload = { ...req.body, store_id: req.store._id };
     const file = req.file;
 
     if (!payload) {
@@ -113,10 +115,17 @@ export const handleFindProductById = async (req, res) => {
       });
     }
 
+    // The cost price is private to the seller who owns the product
+    const product = result.toObject();
+    const isOwner =
+      req.user?.role === "seller" &&
+      (await Seller.exists({ _id: product.store_id, user_id: req.user.sub }));
+    if (!isOwner) delete product.product_cost_price;
+
     return res.status(200).json({
       success: true,
       message: "Product fetched successfully",
-      product: result,
+      product,
     });
   } catch (error) {
     return res.status(500).json({ success: false, message: error.message });
@@ -125,11 +134,11 @@ export const handleFindProductById = async (req, res) => {
 
 export const handleDeleteProductById = async (req, res) => {
   try {
-    const { store_id } = req.body;
+    const store_id = req.store._id;
     const { productId } = req.params;
 
     const result = await deleteProductSvc(productId, store_id);
-    return res.json(result);
+    return res.status(result.success ? 200 : 404).json(result);
   } catch (error) {
     return res.status(500).json({ success: false, message: error.message });
   }
@@ -137,7 +146,8 @@ export const handleDeleteProductById = async (req, res) => {
 
 export const handleUpdateProductById = async (req, res) => {
   try {
-    const { store_id, updates } = req.body;
+    const { updates } = req.body || {};
+    const store_id = req.store._id;
     const { productId } = req.params;
 
     if (!updates) {
@@ -148,6 +158,13 @@ export const handleUpdateProductById = async (req, res) => {
     }
 
     const result = await updateProductSvc(productId, store_id, updates);
+
+    if (!result) {
+      return res.status(404).json({
+        success: false,
+        message: "Product not found",
+      });
+    }
 
     return res.status(200).json({
       success: true,

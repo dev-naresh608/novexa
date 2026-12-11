@@ -52,6 +52,10 @@ const notificationSchema = new mongoose.Schema(
   }
 );
 
+// Matches how notifications are always queried: one user, newest first
+notificationSchema.index({ recipient: 1, createdAt: -1 });
+notificationSchema.index({ recipient: 1, isRead: 1 });
+
 const Notification = mongoose.model("Notification", notificationSchema);
 
 export default Notification;

@@ -1,6 +1,9 @@
 import Address from "./address.model.js";
 import { findAddress } from "../../distanceCalculator.js";
 
+// Used when an address cannot be located on the map
+export const FALLBACK_COORDINATES = [72.8311, 21.1702];
+
 export const findAddressSvc = async (userId) => {
   const addressList = await Address.find({ user_id: userId }).sort({
     updatedAt: -1,
@@ -71,7 +74,7 @@ export const addAddressSvc = async (userId, payload) => {
   if (!addressLocation) {
     addressLocation = {
       type: "Point",
-      coordinates: [72.8311, 21.1702],
+      coordinates: FALLBACK_COORDINATES,
     };
   }
 
@@ -100,6 +103,9 @@ export const deleteAddressSvc = async (addressId, userId) => {
 
 export const updateAddressSvc = async (addressId, payload, userId) => {
   const updateData = { ...payload };
+  // Ownership can never be changed through an update
+  delete updateData.user_id;
+  delete updateData._id;
 
   if (
     !updateData.location &&

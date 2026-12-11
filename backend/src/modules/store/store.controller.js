@@ -5,7 +5,7 @@ import { paginate, getPaginationParams } from "../../utils/pagination.js";
 
 export const handleGetAllStores = async (req, res) => {
   try {
-    const { page, limit, search } = getPaginationParams(req);
+    const { page, limit, search } = getPaginationParams(req, { limit: 100 });
     const query = search
       ? { store_name: { $regex: search, $options: "i" } }
       : {};
@@ -32,7 +32,7 @@ export const handleGetAllStores = async (req, res) => {
 export const handlegetAllStoreProduct = async (req, res) => {
   try {
     const store_id = req.params.storeId;
-    const { page, limit } = getPaginationParams(req);
+    const { page, limit } = getPaginationParams(req, { limit: 100 });
 
     if (!store_id) {
       return res.status(400).json({
@@ -61,16 +61,17 @@ export const handlegetAllStoreProduct = async (req, res) => {
       }
     }
 
-    const { includeHidden } = req.query;
     const filter = {
       $or: [{ store_id: store_id }, { store_id: sellerStoreId }],
     };
 
-    if (includeHidden !== "true") {
-      filter.show_in_menu = { $ne: false };
-    }
+    filter.show_in_menu = { $ne: false };
 
-    const paginated = await paginate(Product, filter, { page, limit });
+    const paginated = await paginate(Product, filter, {
+      page,
+      limit,
+      select: "-product_cost_price",
+    });
 
     return res.status(200).json({
       success: true,
@@ -116,7 +117,16 @@ export const handleGetOneStore = async (req, res) => {
 export const handleToggleStoreStatus = async (req, res) => {
   try {
     const { storeId } = req.params;
-    const { is_store_open } = req.body;
+    const { is_store_open } = req.body || {};
+
+    const isOwnStore =
+      String(req.store._id) === storeId || String(req.user.sub) === storeId;
+    if (!isOwnStore) {
+      return res.status(403).json({
+        success: false,
+        message: "You can only change the status of your own store",
+      });
+    }
 
     if (is_store_open === undefined) {
       return res.status(400).json({
@@ -167,7 +177,7 @@ export const handleToggleStoreStatus = async (req, res) => {
 
     const updatedSeller = await Seller.findByIdAndUpdate(
       seller._id,
-      { $set: { is_store_open: Boolean(is_store_open) } },
+      { $set: { is_store_open: is_store_open === true || is_store_open === "true" } },
       { returnDocument: "after" }
     );
 

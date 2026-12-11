@@ -27,4 +27,11 @@ const storage = multer.diskStorage({
 
 export const upload = multer({
   storage,
+  limits: { fileSize: 10 * 1024 * 1024, files: 1 },
+  fileFilter: (req, file, cb) => {
+    if (file.mimetype.startsWith("image/")) return cb(null, true);
+    const error = new Error("Please upload a valid image (JPG, PNG, WEBP).");
+    error.status = 400;
+    cb(error);
+  },
 });

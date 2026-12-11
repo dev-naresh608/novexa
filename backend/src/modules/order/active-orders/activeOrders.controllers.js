@@ -10,7 +10,7 @@ import {
 export const handleGetActiveOrders = async (req, res) => {
   try {
     const { userId } = req.params;
-    const { role } = req.query;
+    const { role } = req.user;
 
     if (!userId) {
       return res.status(400).json({
@@ -34,7 +34,8 @@ export const handleGetActiveOrders = async (req, res) => {
 export const handleUpdateOrderStatus = async (req, res) => {
   try {
     const { orderId } = req.params;
-    const updates = req.body;
+    // Only the status is accepted: prices, payment state, etc. can't be set here
+    const updates = { order_status: req.body?.order_status };
 
     if (!orderId) {
       return res.status(400).json({
@@ -43,7 +44,7 @@ export const handleUpdateOrderStatus = async (req, res) => {
       });
     }
 
-    const updatedOrder = await updateOrderStatusSvc(orderId, updates);
+    const updatedOrder = await updateOrderStatusSvc(orderId, updates, req.user);
 
     if (!updatedOrder) {
       return res.status(404).json({
@@ -58,7 +59,9 @@ export const handleUpdateOrderStatus = async (req, res) => {
       order: updatedOrder,
     });
   } catch (error) {
-    return res.status(500).json({ success: false, message: error.message });
+    return res
+      .status(error.status || 500)
+      .json({ success: false, message: error.message });
   }
 };
 
@@ -80,7 +83,7 @@ export const handleGetAvailableDriverRequests = async (req, res) => {
 export const handleDriverAcceptOrder = async (req, res) => {
   try {
     const { orderId } = req.params;
-    const { driverId } = req.body;
+    const driverId = req.user.sub;
 
     if (!orderId || !driverId) {
       return res.status(400).json({ success: false, message: "orderId and driverId required" });
@@ -100,13 +103,16 @@ export const handleDriverAcceptOrder = async (req, res) => {
 export const handleDriverRejectOrder = async (req, res) => {
   try {
     const { orderId } = req.params;
-    const { driverId } = req.body;
+    const driverId = req.user.sub;
 
     if (!orderId || !driverId) {
       return res.status(400).json({ success: false, message: "orderId and driverId required" });
     }
 
     const result = await driverRejectOrderSvc(orderId, driverId);
+    if (!result.success) {
+      return res.status(404).json(result);
+    }
     return res.json({ success: true, message: "Order rejected by driver", order: result.order });
   } catch (error) {
     return res.status(500).json({ success: false, message: error.message });
@@ -116,7 +122,10 @@ export const handleDriverRejectOrder = async (req, res) => {
 export const handleRetryDriverAllocation = async (req, res) => {
   try {
     const { orderId } = req.params;
-    const result = await retryDriverAllocationSvc(orderId);
+    const result = await retryDriverAllocationSvc(orderId, req.user);
+    if (!result.success) {
+      return res.status(result.status || 400).json(result);
+    }
     return res.json({ success: true, message: "Driver searching retried", order: result.order });
   } catch (error) {
     return res.status(500).json({ success: false, message: error.message });

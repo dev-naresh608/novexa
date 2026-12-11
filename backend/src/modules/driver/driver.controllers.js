@@ -1,9 +1,10 @@
+import { validateCoordinates } from "../../utils/geo.schema.js";
 import { updateDriverLocationSvc } from "./driver.services.js";
 
 export const handleUpdateDriverLocation = async (req, res) => {
   try {
-    const { userId, coordinates, longitude, latitude } = req.body;
-    const targetUserId = userId || req.user?._id || req.user?.id;
+    const { coordinates, longitude, latitude } = req.body || {};
+    const targetUserId = req.user?.sub;
 
     if (!targetUserId) {
       return res.status(400).json({
@@ -17,7 +18,7 @@ export const handleUpdateDriverLocation = async (req, res) => {
       coords = [Number(longitude), Number(latitude)];
     }
 
-    if (!coords || !Array.isArray(coords) || coords.length !== 2) {
+    if (!coords || !validateCoordinates(coords.map?.(Number))) {
       return res.status(400).json({
         success: false,
         message: "Valid coordinates [longitude, latitude] are required",

@@ -6,10 +6,21 @@ import {
   handleDeleteOrderById,
 } from "./orderHistory.controllers.js";
 
+import { authenticateAccessToken } from "../../../middlewares/auth.middleware.js";
+import {
+  requireRole,
+  requireSelf,
+  validateObjectId,
+} from "../../../middlewares/authorize.middleware.js";
+
 const orderHistoryRouter = express.Router();
 
-orderHistoryRouter.get("/:userId", handleGetAllOrders);
-orderHistoryRouter.post("/", handleAddOrder);
+orderHistoryRouter.use(authenticateAccessToken);
+orderHistoryRouter.param("userId", validateObjectId);
+orderHistoryRouter.param("orderId", validateObjectId);
+
+orderHistoryRouter.get("/:userId", requireSelf(), handleGetAllOrders);
+orderHistoryRouter.post("/", requireRole("customer"), handleAddOrder);
 
 orderHistoryRouter
   .route("/detail/:orderId")

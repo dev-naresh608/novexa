@@ -95,7 +95,7 @@ export const uploadProfilePicture = async (req, res) => {
     const updatedUser = await User.findByIdAndUpdate(
       targetUserId,
       { profile_picture: imageUrl, imageUrl: imageUrl },
-      { new: true }
+      { returnDocument: "after" }
     ).select("-password");
 
     if (!updatedUser) {
@@ -190,7 +190,7 @@ export const removeProfilePicture = async (req, res) => {
       updatedUser = await User.findByIdAndUpdate(
         targetUserId,
         { profile_picture: "", imageUrl: "" },
-        { new: true }
+        { returnDocument: "after" }
       ).select("-password");
     } catch (dbError) {
       console.error("Database update error while removing profile picture:", dbError);
@@ -344,7 +344,7 @@ export const updateAccountInfo = async (req, res) => {
     const updatedUser = await User.findByIdAndUpdate(
       targetUserId,
       { $set: updateFields },
-      { new: true }
+      { returnDocument: "after" }
     ).select("-password");
 
     return res.status(200).json({
