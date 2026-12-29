@@ -11,6 +11,7 @@ import {
 import {
   authenticateAccessToken,
   authenticateRefreshToken,
+  skipIfNoSession,
 } from "../../middlewares/auth.middleware.js";
 
 import { validate } from "../../middlewares/validate.middleware.js";
@@ -25,7 +26,7 @@ authRouter.post("/login", validate(loginSchema), login);
 
 authRouter.get("/me", authenticateAccessToken, getMe);
 
-authRouter.post("/rotate-token", authenticateRefreshToken, rotateToken);
+authRouter.post("/rotate-token", skipIfNoSession, authenticateRefreshToken, rotateToken);
 
 authRouter.post("/logout", logout);
 

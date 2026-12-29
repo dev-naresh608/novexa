@@ -2,6 +2,7 @@ import Seller from "../seller/seller.model.js";
 import Product from "../product/product.model.js";
 import Order from "../order/order.model.js";
 import { paginate, getPaginationParams } from "../../utils/pagination.js";
+import { closeStoreSvc, openStoreSvc } from "./storeStatus.service.js";
 
 export const handleGetAllStores = async (req, res) => {
   try {
@@ -117,7 +118,7 @@ export const handleGetOneStore = async (req, res) => {
 export const handleToggleStoreStatus = async (req, res) => {
   try {
     const { storeId } = req.params;
-    const { is_store_open } = req.body || {};
+    const { is_store_open, reject_new_orders } = req.body || {};
 
     const isOwnStore =
       String(req.store._id) === storeId || String(req.user.sub) === storeId;
@@ -146,48 +147,32 @@ export const handleToggleStoreStatus = async (req, res) => {
       });
     }
 
-    // If seller attempts to DEACTIVATE the store (set is_store_open = false)
-    if (is_store_open === false || is_store_open === "false") {
-      // Check if store has any active orders in progress
-      const activeOrdersCount = await Order.countDocuments({
-        store_id: seller._id,
-        order_status: {
-          $in: [
-            "pending",
-            "preparing",
-            "confirmed",
-            "processing",
-            "ready",
-            "shipped",
-            "out_for_delivery",
-          ],
-        },
-      });
+    const shouldOpen = is_store_open === true || is_store_open === "true";
+    const { store, blocker, rejectedCount = 0 } = shouldOpen
+      ? await openStoreSvc(seller)
+      : await closeStoreSvc(seller, req.user, reject_new_orders === true);
 
-      if (activeOrdersCount > 0) {
-        return res.status(400).json({
-          success: false,
-          message: `Cannot deactivate store while you have ${activeOrdersCount} active ${
-            activeOrdersCount === 1 ? "order" : "orders"
-          } in progress. Please complete or resolve all current orders first.`,
-          activeOrdersCount,
-        });
+    if (blocker) {
+      const { status, ...details } = blocker;
+      return res.status(status).json({ success: false, ...details });
+    }
+
+    let message = "Store is now Active and accepting orders";
+    if (!store.is_store_open) {
+      message = "Store is now Inactive / Closed";
+      if (rejectedCount > 0) {
+        message = `${rejectedCount} new ${
+          rejectedCount === 1 ? "order" : "orders"
+        } rejected. ${message}`;
       }
     }
 
-    const updatedSeller = await Seller.findByIdAndUpdate(
-      seller._id,
-      { $set: { is_store_open: is_store_open === true || is_store_open === "true" } },
-      { returnDocument: "after" }
-    );
-
     return res.status(200).json({
       success: true,
-      message: updatedSeller.is_store_open
-        ? "Store is now Active and accepting orders"
-        : "Store is now Inactive / Closed",
-      store: updatedSeller,
-      is_store_open: updatedSeller.is_store_open,
+      message,
+      store,
+      is_store_open: store.is_store_open,
+      rejectedCount,
     });
   } catch (error) {
     return res.status(500).json({

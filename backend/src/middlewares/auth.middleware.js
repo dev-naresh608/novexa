@@ -44,6 +44,21 @@ export const authenticateAccessToken = (req, res, next) => {
   }
 };
 
+/**
+ * The app asks for a fresh token on every page load. A visitor who never logged
+ * in has no cookie, which is normal and not an error, so answer "no session".
+ * Only for clients that say they understand this answer (allowGuest).
+ */
+export const skipIfNoSession = (req, res, next) => {
+  if (req.cookies?.refreshToken || !req.body?.allowGuest) return next();
+  return res.status(200).json({
+    success: true,
+    message: "No active session",
+    accessToken: null,
+    user: null,
+  });
+};
+
 export const authenticateRefreshToken = (req, res, next) => {
   try {
     const token = req.cookies?.refreshToken;

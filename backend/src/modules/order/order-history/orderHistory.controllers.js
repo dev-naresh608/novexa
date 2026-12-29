@@ -3,6 +3,7 @@ import Seller from "../../seller/seller.model.js";
 import { addOrderSvc, findSingleOrderSvc } from "./orderHistory.service.js";
 import { getOrderRole } from "../../../middlewares/authorize.middleware.js";
 import { paginate, getPaginationParams } from "../../../utils/pagination.js";
+import { buildOrderSearch } from "./orderSearch.js";
 
 const ACTIVE_STATUSES = [
   "pending",
@@ -24,7 +25,7 @@ export const handleGetAllOrders = async (req, res) => {
     const { userId } = req.params;
     const { status } = req.query;
     const { role } = req.user;
-    const { page, limit, sort, search } = getPaginationParams(req);
+    const { page, limit, sort } = getPaginationParams(req);
 
     if (!userId) {
       return res.status(400).json({
@@ -88,18 +89,9 @@ export const handleGetAllOrders = async (req, res) => {
       }
     }
 
+    const search = buildOrderSearch(req.query.search);
     if (search) {
-      filter.$and = [
-        ...(filter.$and || []),
-        {
-          $or: [
-            { payment_method: { $regex: search, $options: "i" } },
-            { order_status: { $regex: search, $options: "i" } },
-            { store_name: { $regex: search, $options: "i" } },
-            { customer_name: { $regex: search, $options: "i" } },
-          ],
-        },
-      ];
+      filter.$and = [...(filter.$and || []), search];
     }
 
     // Base filter without order_status for summary statistics

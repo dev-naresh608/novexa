@@ -91,7 +91,13 @@ export const getActiveOrdersSvc = async (userId, role) => {
   return activeOrders || [];
 };
 
-export const updateOrderStatusSvc = async (orderId, updates, user) => {
+// `onlyFrom`: change the order only while it still has this status
+export const updateOrderStatusSvc = async (
+  orderId,
+  updates,
+  user,
+  { onlyFrom } = {},
+) => {
   const existingOrder = await Order.findById(orderId);
   if (!existingOrder) return null;
 
@@ -135,9 +141,11 @@ export const updateOrderStatusSvc = async (orderId, updates, user) => {
     updates.delivered_at = new Date();
   }
 
-  const updatedOrder = await Order.findByIdAndUpdate(orderId, updates, {
-    returnDocument: "after",
-  });
+  const updatedOrder = await Order.findOneAndUpdate(
+    { _id: orderId, ...(onlyFrom && { order_status: onlyFrom }) },
+    updates,
+    { returnDocument: "after" },
+  );
 
   if (!updatedOrder) return null;
 
@@ -180,7 +188,7 @@ export const updateOrderStatusSvc = async (orderId, updates, user) => {
   if (sellerUserId && updates.order_status) {
     await createNotificationSvc({
       recipient: sellerUserId,
-      title: `Order #${orderIdShort} Update`,
+      title: "Order Update",
       message: `Order #${orderIdShort} is now marked as ${updates.order_status}.`,
       type: "order",
       link: `/active-orders`,
@@ -192,7 +200,7 @@ export const updateOrderStatusSvc = async (orderId, updates, user) => {
   if (updatedOrder.driver_id && updates.order_status) {
     await createNotificationSvc({
       recipient: updatedOrder.driver_id,
-      title: `Trip Update #${orderIdShort}`,
+      title: "Trip Update",
       message: `Order #${orderIdShort} status changed to ${updates.order_status}.`,
       type: "delivery",
       link: `/active-orders`,
