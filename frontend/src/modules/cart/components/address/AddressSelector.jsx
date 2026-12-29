@@ -51,6 +51,7 @@ export default function AddressSelector({
 
   return (
     <select
+      aria-label="Delivery address"
       className="bg-gray-100/90 hover:bg-gray-100 rounded-xl border border-gray-200 text-xs font-semibold tracking-tight px-3 py-2 text-gray-800 w-full mt-1.5 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 focus:outline-none cursor-pointer transition-all"
       onChange={handleAddressChange}
       value={selectedVal}

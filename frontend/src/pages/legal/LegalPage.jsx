@@ -13,6 +13,7 @@ const SECTIONS = [
     paragraphs: [
       "Novexa collects only the information needed to run your account and deliver your orders: your name, email, phone number, delivery addresses and order history. Sellers and drivers also share store or vehicle details. Card payments are processed securely by Stripe — we never see or store your full card number.",
       "We use your data to process orders, connect you with nearby stores and drivers, and send order updates. We share only what is needed with the seller and driver handling your order, and we never sell your personal information. You can update your details in your profile at any time, or contact us to have your account deleted.",
+      "To see how Novexa is used and fix problems, we count page visits, searches, button clicks and actions such as placing an order with Umami Analytics, along with the type of device and approximate location. It uses no cookies. When you are logged in, these visits are linked to your account number and role, never to your name, email, phone number or address.",
     ],
   },
   {
@@ -124,7 +125,7 @@ function LegalPage() {
                       <>
                         <CIcon className="w-4 h-4 text-green-700 shrink-0" />
                         <span className="min-w-0">
-                          <span className="block text-[11px] font-semibold uppercase tracking-wide text-gray-400">
+                          <span className="block text-[11px] font-semibold uppercase tracking-wide text-gray-500">
                             {label}
                           </span>
                           <span className="block text-sm font-medium text-gray-800 truncate">

@@ -13,9 +13,9 @@ function SearchProduct() {
   if (totalProducts?.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center py-16 text-center">
-        <h2 className="text-lg font-semibold text-gray-600">
+        <h1 className="text-lg font-semibold text-gray-600">
           No Products Found 📦
-        </h2>
+        </h1>
         <p className="text-sm text-gray-500 mt-1">
           There are no products available matching your search.
         </p>
@@ -26,9 +26,9 @@ function SearchProduct() {
   return (
     <section className="w-full">
       <div className="mb-4">
-        <span className="inline-block rounded-xl px-3 py-1 text-sm sm:text-base font-bold bg-green-100 text-green-800 border border-green-200 shadow-xs">
+        <h1 className="inline-block rounded-xl px-3 py-1 text-sm sm:text-base font-bold bg-green-100 text-green-800 border border-green-200 shadow-xs">
           Search Results: {searchValue}
-        </span>
+        </h1>
       </div>
       <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-2.5 sm:gap-4">
         {totalProducts?.map((p, index) => (

@@ -4,7 +4,7 @@ import { TriangleAlert, Home } from "lucide-react";
 
 export default function NotFound() {
   return (
-    <div className="min-h-screen flex items-center justify-center bg-stone-100 p-4">
+    <main className="min-h-screen flex items-center justify-center bg-stone-100 p-4">
       <div className="w-full max-w-md bg-white rounded-2xl shadow-lg border border-stone-200 p-8 text-center">
         <div className="w-20 h-20 mx-auto rounded-full bg-stone-100 flex items-center justify-center">
           <TriangleAlert size={40} className="text-stone-700" />
@@ -29,6 +29,6 @@ export default function NotFound() {
           Back to Home
         </Link>
       </div>
-    </div>
+    </main>
   );
 }

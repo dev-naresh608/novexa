@@ -1,9 +1,12 @@
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import { useLocation } from "react-router-dom";
+import { useSelector } from "react-redux";
 import { Avatar, AVATAR_ANIMATIONS } from "./avatar";
 import MascotSpeechBubble from "./MascotSpeechBubble";
 import MascotMoodTray from "./MascotMoodTray";
-import { Sparkles, MessageSquare, Minus, Maximize2 } from "lucide-react";
+import { Sparkles, MessageSquare, Minus, Maximize2, X } from "lucide-react";
+import { toast } from "react-toastify";
+import { setNovieHidden } from "./novieVisibility";
 import "./avatar.css";
 
 // Contextual guide tips based on page path
@@ -58,6 +61,12 @@ const AMBIENT_IDLE_MOODS = [
   "proud",
 ];
 
+// Space to keep under Novie, so it never covers the phone navigation bar that
+// signed-in people see (that bar is 0px high when it is hidden).
+const getBottomPadding = (isMobile) =>
+  (isMobile ? 12 : 16) +
+  (document.querySelector('nav[aria-label="Mobile Navigation"]')?.offsetHeight || 0);
+
 // Helper to compute snap coordinate to nearest allowed wall at the VERY BOTTOM of the screen
 const snapToNearestWall = (rawX, rawY) => {
   if (typeof window === "undefined") return { x: rawX, y: rawY, wall: "bottom" };
@@ -66,7 +75,7 @@ const snapToNearestWall = (rawX, rawY) => {
   const isMobile = W < 640;
   const size = isMobile ? 50 : 70;
   const padX = 12;
-  const padBottom = isMobile ? 12 : 16;
+  const padBottom = getBottomPadding(isMobile);
   const bottomY = H - size - padBottom;
 
   // Clamp horizontally within viewport
@@ -92,6 +101,14 @@ const snapToNearestWall = (rawX, rawY) => {
 
 export const MascotCompanion = () => {
   const location = useLocation();
+  const isLogin = useSelector((state) => state.auth.isAuthenticated);
+  const hideNovie = () => {
+    setNovieHidden(true);
+    toast.info(
+      `Novie is hidden. You can bring it back from ${isLogin ? "Settings" : "the bottom of the home page"}.`,
+      { autoClose: 4000 },
+    );
+  };
   const avatarRef = useRef(null);
   const containerRef = useRef(null);
   const mascotBtnRef = useRef(null);
@@ -131,11 +148,8 @@ export const MascotCompanion = () => {
   });
 
   // Position calculation for popups (Mood Playground & Speech Bubble)
-  const [modalPos, setModalPos] = useState({
-    direction: "up",
-    align: "right",
-    style: {},
-  });
+  // null until measured, so a popup never paints in the wrong place and jumps.
+  const [modalPos, setModalPos] = useState(null);
 
   const updateModalPosition = useCallback(() => {
     const el = mascotBtnRef.current || containerRef.current;
@@ -162,8 +176,8 @@ export const MascotCompanion = () => {
     };
 
     if (openUp) {
-      // Sits 28px above mascot's top (above quick action pills)
-      const bottomPx = Math.max(10, H - rect.top + 28);
+      // Sits 40px above mascot's top (above quick action pills)
+      const bottomPx = Math.max(10, H - rect.top + 40);
       style.bottom = `${bottomPx}px`;
       style.top = "auto";
       // Ensure modal never overflows top of viewport
@@ -315,6 +329,15 @@ export const MascotCompanion = () => {
   }, [showMoodTray, showBubble, currentMood]);
 
   // Reposition modal on open, window resize, scroll, or mascot position update
+  // The phone navigation bar comes and goes with login: move clear of it.
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => {
+      setPosition((prev) => prev && snapToNearestWall(prev.x, window.innerHeight));
+      updateModalPosition();
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [isLogin, updateModalPosition]);
+
   useEffect(() => {
     if (showMoodTray || showBubble) {
       updateModalPosition();
@@ -561,7 +584,7 @@ export const MascotCompanion = () => {
         const H = window.innerHeight;
         const isMobile = window.innerWidth < 640;
         const size = isMobile ? 50 : 70;
-        const padBottom = isMobile ? 12 : 16;
+        const padBottom = getBottomPadding(isMobile);
         const bottomY = H - size - padBottom;
         setPosition({ x: nextX, y: bottomY, wall: "bottom" });
       }
@@ -656,7 +679,11 @@ export const MascotCompanion = () => {
         ref={containerRef}
         aria-label="Novie Mascot Assistant"
         className={`fixed z-[90] pointer-events-none select-none ${
-          position ? "" : "bottom-3 right-3 sm:bottom-4 sm:right-5"
+          position
+            ? ""
+            : `right-3 sm:right-5 ${
+                isLogin ? "bottom-[5.25rem] md:bottom-4" : "bottom-3 sm:bottom-4"
+              }`
         }`}
         style={
           position
@@ -684,28 +711,39 @@ export const MascotCompanion = () => {
         >
           {/* Minimized floating button (Clean, silent badge with no popup) */}
           {isMinimized ? (
-            <button
-              type="button"
-              onClick={() => {
-                setIsMinimized(false);
-                setIsDocked(false);
-                playAnimation("happy", "I'm back! Let's explore Novexa! 🌟", 2200);
-              }}
-              title="Expand Novie Mascot"
-              className="group flex items-center gap-2 px-3.5 py-2 rounded-full bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-lg hover:shadow-xl hover:scale-105 active:scale-95 transition-all text-xs font-semibold cursor-pointer"
-            >
-              <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping" />
-              <span>Novie</span>
-              <Maximize2 size={13} className="opacity-75 group-hover:opacity-100" />
-            </button>
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => {
+                  setIsMinimized(false);
+                  setIsDocked(false);
+                  playAnimation("happy", "I'm back! Let's explore Novexa! 🌟", 2200);
+                }}
+                title="Expand Novie Mascot"
+                className="group flex items-center gap-2 px-3.5 py-2 rounded-full bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-lg hover:shadow-xl hover:scale-105 active:scale-95 transition-all text-xs font-semibold cursor-pointer"
+              >
+                <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping" />
+                <span>Novie</span>
+                <Maximize2 size={13} className="opacity-75 group-hover:opacity-100" />
+              </button>
+              <button
+                type="button"
+                onClick={hideNovie}
+                title="Hide Novie"
+                aria-label="Hide Novie"
+                className="flex h-7 w-7 items-center justify-center rounded-full bg-white text-gray-600 border border-gray-200 shadow-md hover:text-gray-900 hover:bg-gray-100 transition-colors cursor-pointer"
+              >
+                <X size={14} />
+              </button>
+            </div>
           ) : (
             /* Full Mascot Widget (Draggable & Clickable) */
             <div className="relative flex flex-col items-center">
               {/* Quick Action Pills above Novie */}
               <div
-                className={`absolute -top-6 sm:-top-7 ${
+                className={`absolute bottom-full mb-0.5 ${
                   alignSide === "left" ? "left-0" : "right-0"
-                } flex items-center gap-1 opacity-80 group-hover:opacity-100 transition-opacity bg-white/95 backdrop-blur-md px-1.5 sm:px-2 py-0.5 rounded-full shadow-md border border-indigo-100 text-[10px] sm:text-[11px] font-medium text-gray-600`}
+                } flex items-center gap-1 opacity-95 group-hover:opacity-100 transition-opacity bg-white/95 backdrop-blur-md px-1.5 sm:px-2 py-0.5 rounded-full shadow-md border border-indigo-100 text-[10px] sm:text-[11px] font-medium text-gray-600`}
               >
                 {/* Moods Playground button */}
                 <button
@@ -722,13 +760,13 @@ export const MascotCompanion = () => {
                     });
                   }}
                   title="Open Mood Playground"
-                  className="flex items-center gap-1 px-1 py-0.5 rounded hover:text-indigo-600 hover:bg-indigo-50 transition-colors cursor-pointer"
+                  className="flex min-h-6 items-center gap-1 px-1 py-0.5 rounded hover:text-indigo-600 hover:bg-indigo-50 transition-colors cursor-pointer"
                 >
                   <Sparkles size={11} className="text-amber-500" />
                   <span>Moods</span>
                 </button>
 
-                <span className="text-gray-300">|</span>
+                <span className="text-gray-300" aria-hidden="true">|</span>
 
                 {/* Chat tip toggle */}
                 <button
@@ -745,12 +783,13 @@ export const MascotCompanion = () => {
                     });
                   }}
                   title={showBubble ? "Hide message" : "Show tip"}
-                  className="p-1 rounded hover:text-indigo-600 hover:bg-indigo-50 transition-colors cursor-pointer"
+                  aria-label={showBubble ? "Hide message" : "Show tip"}
+                  className="flex min-h-6 min-w-6 items-center justify-center rounded hover:text-indigo-600 hover:bg-indigo-50 transition-colors cursor-pointer"
                 >
                   <MessageSquare size={11} />
                 </button>
 
-                <span className="text-gray-300">|</span>
+                <span className="text-gray-300" aria-hidden="true">|</span>
 
                 {/* Minimize button: completely closes popups and turns off suggestions */}
                 <button
@@ -761,10 +800,23 @@ export const MascotCompanion = () => {
                     setShowBubble(false);
                   }}
                   title="Minimize Novie"
-                  className="p-1 rounded hover:text-gray-900 hover:bg-gray-100 transition-colors cursor-pointer"
+                  className="flex min-h-6 min-w-6 items-center justify-center rounded hover:text-gray-900 hover:bg-gray-100 transition-colors cursor-pointer"
                   aria-label="Minimize Novie"
                 >
                   <Minus size={11} />
+                </button>
+
+                <span className="text-gray-300" aria-hidden="true">|</span>
+
+                {/* Hide button: Novie stays away until the visitor brings it back */}
+                <button
+                  type="button"
+                  onClick={hideNovie}
+                  title="Hide Novie"
+                  className="flex min-h-6 min-w-6 items-center justify-center rounded hover:text-gray-900 hover:bg-gray-100 transition-colors cursor-pointer"
+                  aria-label="Hide Novie"
+                >
+                  <X size={11} />
                 </button>
               </div>
 
@@ -780,6 +832,7 @@ export const MascotCompanion = () => {
                 onDoubleClick={() => {
                   playAnimation("celebrate", "Double tap! You're awesome! 🎉🌟", 3200);
                 }}
+                data-track="Novie mascot"
                 title="Drag Novie to place anywhere along left, right or bottom walls! Click to interact!"
                 aria-label="Novie mascot - Drag to reposition or click to interact"
                 className={`relative transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 rounded-full ${
@@ -827,7 +880,7 @@ export const MascotCompanion = () => {
       </aside>
 
       {/* Mood Playground Tray (Always positioned safely on screen above/below Novie) */}
-      {!isMinimized && showMoodTray && (
+      {!isMinimized && showMoodTray && modalPos && (
         <MascotMoodTray
           currentMood={currentMood}
           onSelectMood={handleSelectMood}
@@ -845,7 +898,7 @@ export const MascotCompanion = () => {
       )}
 
       {/* Speech Bubble (Always positioned safely on screen above/below Novie) */}
-      {!isMinimized && !showMoodTray && showBubble && (
+      {!isMinimized && !showMoodTray && showBubble && modalPos && (
         <MascotSpeechBubble
           message={speechMessage}
           mood={currentMood}

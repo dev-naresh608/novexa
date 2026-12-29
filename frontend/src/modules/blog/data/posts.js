@@ -12,8 +12,8 @@ export const BLOG_CATEGORIES = [
   "Platform Updates",
 ];
 
-const img = (id, w = 1200) =>
-  `https://images.unsplash.com/${id}?q=80&w=${w}&auto=format&fit=crop`;
+// Unsplash photo URL without size options; BlogImage adds those per use.
+const img = (id) => `https://images.unsplash.com/${id}`;
 
 const POSTS = [
   {

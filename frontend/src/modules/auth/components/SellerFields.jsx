@@ -31,6 +31,7 @@ export default function SellerFields({ formData, onChange, categories }) {
           <ChevronDown className="text-gray-400" size={20} />
 
           <select
+            aria-label="Store category"
             name="store_type"
             value={formData.store_type}
             onChange={onChange}

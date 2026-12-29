@@ -4,6 +4,7 @@ import { ArrowLeft } from "lucide-react";
 
 import { getPostBySlug, getRelatedPosts } from "../data/posts";
 import { CategoryTag, PostMeta, PostCard } from "../components/BlogCards";
+import BlogImage from "../components/BlogImage";
 import NotFound from "@/pages/NotFound";
 
 function Block({ block }) {
@@ -72,9 +73,11 @@ function BlogPostPage() {
         <PostMeta author={post.author} date={post.date} readTime={post.readTime} />
 
         <div className="mt-6 overflow-hidden rounded-2xl bg-gray-100">
-          <img
+          <BlogImage
             src={post.image}
             alt={post.title}
+            variant="hero"
+            eager
             className="w-full h-56 sm:h-80 lg:h-96 object-cover"
           />
         </div>
@@ -93,7 +96,7 @@ function BlogPostPage() {
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-3 xl:grid-cols-1 gap-6">
             {related.map((p) => (
-              <PostCard key={p.id} post={p} />
+              <PostCard key={p.id} post={p} heading="h3" />
             ))}
           </div>
         </section>

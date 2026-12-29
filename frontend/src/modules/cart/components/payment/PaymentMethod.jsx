@@ -8,6 +8,7 @@ export default function PaymentMethod({ paymentMethod, onChange }) {
       </p>
 
       <select
+        aria-label="Payment method"
         className="bg-gray-200/40 rounded-md border text-xs tracking-tight px-2 py-1.5 text-gray-700 w-full focus:ring-2 focus:ring-indigo-400 focus:outline-none cursor-pointer"
         onChange={onChange}
         value={paymentMethod}

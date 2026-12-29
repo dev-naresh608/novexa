@@ -1,12 +1,18 @@
 import React, { useEffect, useRef } from "react";
 import ReactDOM from "react-dom";
 import { useModal } from "./useModal";
-import { MODAL_COMPONENTS } from "./modal.config";
+import { MODAL_COMPONENTS, preloadAuthModals } from "./modal.config";
+import { useAfterLoad } from "@/hooks/useAfterLoad";
 import { X } from "lucide-react";
 
 function Modal() {
   const { isOpen, modalType, closeModal } = useModal();
   const modalRef = useRef(null);
+  const pageLoaded = useAfterLoad();
+
+  useEffect(() => {
+    if (pageLoaded) preloadAuthModals();
+  }, [pageLoaded]);
 
   // Prevention of body scroll when open
   useEffect(() => {

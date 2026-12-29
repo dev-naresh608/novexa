@@ -1,6 +1,7 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import { Clock } from "lucide-react";
+import BlogImage from "./BlogImage";
 
 export function CategoryTag({ children }) {
   return (
@@ -28,17 +29,19 @@ export function PostMeta({ author, date, readTime }) {
   );
 }
 
-export function FeaturedCard({ post, wide = false }) {
+export function FeaturedCard({ post, wide = false, heading = "h3" }) {
+  const Heading = heading;
   return (
     <Link
       to={`/blog/${post.slug}`}
       className={`group relative flex flex-col ${wide ? "lg:flex-row" : ""} overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-green-500 focus-visible:outline-offset-2 transition-shadow duration-300`}
     >
       <div className={`relative h-52 sm:h-64 lg:h-80 overflow-hidden ${wide ? "lg:w-3/5 shrink-0" : ""}`}>
-        <img
+        <BlogImage
           src={post.image}
           alt={post.title}
-          loading="lazy"
+          variant="featured"
+          eager={wide}
           className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-500"
         />
         <div className="absolute top-4 left-4">
@@ -47,9 +50,9 @@ export function FeaturedCard({ post, wide = false }) {
       </div>
 
       <div className={`flex flex-col p-5 sm:p-6 ${wide ? "lg:justify-center lg:p-10" : ""}`}>
-        <h3 className="text-xl sm:text-2xl font-bold text-gray-900 leading-snug group-hover:text-green-700 transition-colors">
+        <Heading className="text-xl sm:text-2xl font-bold text-gray-900 leading-snug group-hover:text-green-700 transition-colors">
           {post.title}
-        </h3>
+        </Heading>
         {post.excerpt && (
           <p className="mt-2 text-sm text-gray-600 leading-relaxed line-clamp-2">
             {post.excerpt}
@@ -61,7 +64,8 @@ export function FeaturedCard({ post, wide = false }) {
   );
 }
 
-export function PostCard({ post, compact = false }) {
+export function PostCard({ post, compact = false, heading = "h4" }) {
+  const Heading = heading;
   return (
     <Link
       to={`/blog/${post.slug}`}
@@ -74,23 +78,23 @@ export function PostCard({ post, compact = false }) {
           compact ? "h-20 w-24 sm:h-24 sm:w-28 rounded-xl m-3" : "h-44 sm:h-40 w-full"
         }`}
       >
-        <img
+        <BlogImage
           src={post.image}
           alt={post.title}
-          loading="lazy"
+          variant={compact ? "thumb" : "card"}
           className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-500"
         />
       </div>
 
       <div className={`flex flex-col min-w-0 ${compact ? "py-3 pr-4 items-start" : "p-5"}`}>
         <CategoryTag>{post.category}</CategoryTag>
-        <h4
+        <Heading
           className={`mt-2 font-semibold text-gray-900 leading-snug group-hover:text-green-700 transition-colors ${
             compact ? "text-sm line-clamp-2" : "text-base line-clamp-2"
           }`}
         >
           {post.title}
-        </h4>
+        </Heading>
         {!compact && (
           <PostMeta author={post.author} date={post.date} readTime={post.readTime} />
         )}

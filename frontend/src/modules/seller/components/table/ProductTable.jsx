@@ -1,12 +1,7 @@
 import React, { useState } from "react";
 import {
   Package,
-  IndianRupee,
-  Weight,
-  CalendarDays,
   ChevronRight,
-  Eye,
-  EyeOff,
   CheckCircle2,
   AlertTriangle,
   TrendingUp,
@@ -17,8 +12,25 @@ import {
   Check,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import SortableHeading from "./SortableHeading";
 import { formateDateTime } from "../../../../services/service";
 import { toast } from "react-toastify";
+
+// Fixed shares, so the columns don't move when other products are shown
+const COLUMN_WIDTHS = [
+  "4%", // checkbox
+  "19.5%", // product
+  "11.5%", // product id
+  "10%", // price
+  "13.5%", // stock
+  "9.5%", // weight
+  "10.5%", // show in menu
+  "10%", // created
+  "11.5%", // actions
+];
+
+// Cells of a product that is not in the menu
+const HIDDEN_CELL = "grayscale opacity-50";
 
 function ProductTable({
   allProducts = [],
@@ -28,6 +40,9 @@ function ProductTable({
   onToggleMenuStatus,
   onDeleteProduct,
   menuToggleLoadingId,
+  isBulkRunning = false,
+  sortBy,
+  onSortChange,
 }) {
   const navigate = useNavigate();
   const [copiedId, setCopiedId] = useState(null);
@@ -47,76 +62,94 @@ function ProductTable({
 
   return (
     <div className="min-h-[300px] overflow-x-auto scrollbar-none [&::-webkit-scrollbar]:hidden border border-gray-200/90 rounded-2xl bg-white shadow-xs">
-      <table className="w-full min-w-[850px] text-left text-sm border-collapse">
+      <table className="w-full min-w-[960px] table-fixed text-left text-sm border-collapse">
+        <colgroup>
+          {COLUMN_WIDTHS.map((width, index) => (
+            <col key={index} style={{ width }} />
+          ))}
+        </colgroup>
         {/* ================= TABLE HEAD ================= */}
         <thead className="border-b border-gray-200/90 bg-gray-50/80 text-gray-600 uppercase text-xs tracking-wider">
           <tr>
             {/* Selection Checkbox */}
-            <th className="px-4 py-3.5 w-10 text-center whitespace-nowrap">
+            <th className="px-2.5 py-3.5 text-center whitespace-nowrap">
               <input
                 type="checkbox"
+                aria-label="Select all products"
                 checked={isAllSelected}
+                disabled={isBulkRunning}
                 ref={(input) => {
                   if (input) input.indeterminate = isSomeSelected;
                 }}
                 onChange={onSelectAll}
-                className="w-4 h-4 rounded border-gray-300 text-emerald-600 focus:ring-emerald-500 cursor-pointer"
+                className="w-4 h-4 rounded border-gray-300 accent-emerald-700 cursor-pointer"
                 title="Select all products"
               />
             </th>
 
             {/* Product info */}
-            <th className="px-4 py-3.5 font-bold whitespace-nowrap">
-              <div className="flex items-center gap-1.5">
-                <Package size={15} className="text-gray-400" />
-                <span>Product</span>
-              </div>
-            </th>
+            <SortableHeading
+              orders={["name_asc", "name_desc"]}
+              sortBy={sortBy}
+              onSortChange={onSortChange}
+            >
+              Product
+            </SortableHeading>
 
             {/* Product ID */}
-            <th className="px-4 py-3.5 font-bold whitespace-nowrap">
+            <th className="px-2.5 py-3.5 font-bold whitespace-nowrap">
               <span>Product ID</span>
             </th>
 
             {/* Pricing */}
-            <th className="px-4 py-3.5 font-bold whitespace-nowrap">
-              <div className="flex items-center gap-1.5">
-                <IndianRupee size={15} className="text-gray-400" />
-                <span>Price</span>
-              </div>
-            </th>
+            <SortableHeading
+              orders={["price_low", "price_high"]}
+              sortBy={sortBy}
+              onSortChange={onSortChange}
+            >
+              Price
+            </SortableHeading>
 
             {/* Stock Status */}
-            <th className="px-4 py-3.5 font-bold whitespace-nowrap">
-              <span>Stock Status</span>
-            </th>
+            <SortableHeading
+              orders={["stock_in", "stock_out"]}
+              sortBy={sortBy}
+              onSortChange={onSortChange}
+            >
+              Stock
+            </SortableHeading>
 
             {/* Weight / UOM */}
-            <th className="px-4 py-3.5 font-bold whitespace-nowrap">
-              <div className="flex items-center gap-1.5">
-                <Weight size={15} className="text-gray-400" />
-                <span>Weight</span>
-              </div>
-            </th>
+            <SortableHeading
+              orders={["weight_low", "weight_high"]}
+              sortBy={sortBy}
+              onSortChange={onSortChange}
+            >
+              Weight
+            </SortableHeading>
 
             {/* Show in Menu Toggle Flag */}
-            <th className="px-4 py-3.5 font-bold whitespace-nowrap">
-              <div className="flex items-center gap-1.5">
-                <Eye size={15} className="text-gray-400" />
-                <span>Show in Menu</span>
-              </div>
-            </th>
+            <SortableHeading
+              orders={["menu_shown", "menu_hidden"]}
+              className="text-center"
+              sortBy={sortBy}
+              onSortChange={onSortChange}
+            >
+              Show in<wbr /> Menu
+            </SortableHeading>
 
             {/* Created At */}
-            <th className="px-4 py-3.5 font-bold whitespace-nowrap">
-              <div className="flex items-center gap-1.5">
-                <CalendarDays size={15} className="text-gray-400" />
-                <span>Created Date</span>
-              </div>
-            </th>
+            <SortableHeading
+              orders={["oldest", "newest"]}
+              firstOrder="newest"
+              sortBy={sortBy}
+              onSortChange={onSortChange}
+            >
+              Created
+            </SortableHeading>
 
             {/* Actions */}
-            <th className="px-4 py-3.5 text-right font-bold whitespace-nowrap">
+            <th className="px-2.5 py-3.5 text-right font-bold whitespace-nowrap">
               <span>Actions</span>
             </th>
           </tr>
@@ -128,7 +161,10 @@ function ProductTable({
             const isSelected = selectedIds.includes(p._id);
             const isVisibleInMenu = p.show_in_menu !== false;
             const isInStock = p.is_product_in_stock !== false;
-            const isToggling = menuToggleLoadingId === p._id;
+            const isToggling = isBulkRunning || menuToggleLoadingId === p._id;
+            const cellFade = `transition duration-200 ${
+              isVisibleInMenu ? "" : HIDDEN_CELL
+            }`;
 
             return (
               <tr
@@ -137,24 +173,28 @@ function ProductTable({
                 className={`cursor-pointer transition-colors duration-150 group ${
                   isSelected
                     ? "bg-emerald-50/60 hover:bg-emerald-50/90"
-                    : "hover:bg-gray-50/80"
+                    : isVisibleInMenu
+                      ? "hover:bg-gray-50/80"
+                      : "bg-gray-100/70 hover:bg-gray-100"
                 }`}
               >
                 {/* Checkbox */}
                 <td
-                  className="px-4 py-3.5 text-center"
+                  className="px-2.5 py-3.5 text-center"
                   onClick={(e) => e.stopPropagation()}
                 >
                   <input
                     type="checkbox"
+                    aria-label={`Select ${p.product_name}`}
                     checked={isSelected}
+                    disabled={isBulkRunning}
                     onChange={() => onToggleSelect(p._id)}
-                    className="w-4 h-4 rounded border-gray-300 text-emerald-600 focus:ring-emerald-500 cursor-pointer"
+                    className="w-4 h-4 rounded border-gray-300 accent-emerald-700 cursor-pointer"
                   />
                 </td>
 
-                {/* Product Info (Thumbnail + Name + Description) */}
-                <td className="px-4 py-3.5">
+                {/* Product Info (Thumbnail + Name) */}
+                <td className={`px-2.5 py-3.5 ${cellFade}`}>
                   <div className="flex items-center gap-3">
                     {/* Thumbnail */}
                     <div className="w-11 h-11 rounded-xl bg-gray-100 border border-gray-200/80 shrink-0 overflow-hidden flex items-center justify-center p-0.5 group-hover:shadow-xs transition-shadow">
@@ -170,30 +210,24 @@ function ProductTable({
                     </div>
 
                     {/* Titles */}
-                    <div className="max-w-[200px] sm:max-w-[240px]">
+                    <div className="min-w-0">
                       <div className="flex items-center gap-1.5">
-                        <p className="font-bold text-gray-800 text-sm truncate group-hover:text-emerald-700 transition-colors">
+                        <p className="font-bold text-gray-800 text-sm leading-5 line-clamp-2 group-hover:text-emerald-700 transition-colors">
                           {p.product_name}
                         </p>
                         {p.is_offer_available === true &&
                           Number(p.product_offer_price) > 0 && (
-                            <span className="flex items-center gap-0.5 px-1.5 py-0.2 rounded-full text-[9px] font-black bg-rose-100 text-rose-700 border border-rose-200">
+                            <span className="flex shrink-0 items-center gap-0.5 px-1.5 py-0.2 rounded-full text-[9px] font-black bg-rose-100 text-rose-700 border border-rose-200">
                               <Sparkles size={8} /> Offer
                             </span>
                           )}
                       </div>
-                      <p
-                        className="text-xs text-gray-600 truncate mt-0.5"
-                        title={p.product_description || ""}
-                      >
-                        {p.product_description || "No description"}
-                      </p>
                     </div>
                   </div>
                 </td>
 
                 {/* Product ID with copy button */}
-                <td className="px-4 py-3.5 font-mono text-xs text-gray-600 whitespace-nowrap">
+                <td className={`px-2.5 py-3.5 font-mono text-xs text-gray-600 whitespace-nowrap ${cellFade}`}>
                   <button
                     type="button"
                     onClick={(e) => handleCopyId(e, p._id)}
@@ -210,10 +244,10 @@ function ProductTable({
                 </td>
 
                 {/* Pricing */}
-                <td className="px-4 py-3.5 whitespace-nowrap">
+                <td className={`px-2.5 py-3.5 whitespace-nowrap ${cellFade}`}>
                   {p.is_offer_available === true &&
                   Number(p.product_offer_price) > 0 ? (
-                    <div className="flex items-baseline gap-1.5">
+                    <div className="flex flex-wrap items-baseline gap-x-1.5">
                       <span className="font-bold text-gray-900 text-sm">
                         ₹{p.product_offer_price}
                       </span>
@@ -229,7 +263,7 @@ function ProductTable({
                 </td>
 
                 {/* Stock Status Badge */}
-                <td className="px-4 py-3.5 whitespace-nowrap">
+                <td className={`px-2.5 py-3.5 whitespace-nowrap ${cellFade}`}>
                   <span
                     className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold ${
                       isInStock
@@ -247,7 +281,7 @@ function ProductTable({
                 </td>
 
                 {/* Weight & UOM */}
-                <td className="px-4 py-3.5 whitespace-nowrap font-medium text-gray-700 text-xs">
+                <td className={`px-2.5 py-3.5 whitespace-nowrap font-medium text-gray-700 text-xs ${cellFade}`}>
                   <span className="px-2 py-1 bg-gray-100 rounded-md">
                     {p.product_weight}{" "}
                     {p.product_weight_type !== "none" ? p.product_weight_type : ""}
@@ -256,13 +290,14 @@ function ProductTable({
 
                 {/* SHOW IN MENU TOGGLE SWITCH */}
                 <td
-                  className="px-4 py-3.5 whitespace-nowrap"
+                  className="px-2.5 py-3.5 whitespace-nowrap"
                   onClick={(e) => e.stopPropagation()}
                 >
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center justify-center">
                     <label className="relative inline-flex items-center cursor-pointer">
                       <input
                         type="checkbox"
+                        aria-label={`Show ${p.product_name} in menu`}
                         disabled={isToggling}
                         checked={isVisibleInMenu}
                         onChange={() => onToggleMenuStatus(p._id, !isVisibleInMenu)}
@@ -270,40 +305,25 @@ function ProductTable({
                       />
                       <div className="w-9 h-5 bg-gray-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-emerald-600"></div>
                     </label>
-                    <span
-                      className={`inline-flex items-center gap-1 text-xs font-bold px-2 py-0.5 rounded-md ${
-                        isVisibleInMenu
-                          ? "bg-emerald-50 text-emerald-700 border border-emerald-200/80"
-                          : "bg-gray-100 text-gray-500 border border-gray-200"
-                      }`}
-                    >
-                      {isVisibleInMenu ? (
-                        <>
-                          <Eye size={11} /> Listed
-                        </>
-                      ) : (
-                        <>
-                          <EyeOff size={11} /> Hidden
-                        </>
-                      )}
-                    </span>
                   </div>
                 </td>
 
                 {/* Created At */}
-                <td className="px-4 py-3.5 text-xs text-gray-600 whitespace-nowrap font-medium">
+                <td className={`px-2.5 py-3.5 text-xs text-gray-600 whitespace-nowrap font-medium ${cellFade}`}>
                   {formateDateTime(p?.createdAt, "date")}
                 </td>
 
                 {/* Action buttons */}
                 <td
-                  className="px-4 py-3.5 text-right whitespace-nowrap"
+                  className="px-2.5 py-3.5 text-right whitespace-nowrap"
                   onClick={(e) => e.stopPropagation()}
                 >
                   <div className="flex items-center justify-end gap-1.5">
                     <button
                       type="button"
-                      onClick={() => navigate(`/product/${p._id}`)}
+                      onClick={() =>
+                        navigate(`/product/${p._id}`, { state: { startEditing: true } })
+                      }
                       className="p-1.5 text-gray-500 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition-colors cursor-pointer"
                       title="Edit Product"
                     >
@@ -319,6 +339,7 @@ function ProductTable({
                     </button>
                     <button
                       type="button"
+                      aria-label={`Open ${p.product_name}`}
                       onClick={() => navigate(`/product/${p._id}`)}
                       className="p-1 text-gray-300 hover:text-gray-600 cursor-pointer"
                     >

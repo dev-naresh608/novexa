@@ -13,6 +13,7 @@ export const usePayments = () => {
   const [paginationMeta, setPaginationMeta] = useState(null);
   const [activeCard, setActiveCard] = useState("all");
   const [page, setPage] = useState(1);
+  const [limit, setLimit] = useState(10);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -23,6 +24,7 @@ export const usePayments = () => {
         setLoading(true);
         const data = await getPaymentHistoryApi(userId, {
           page,
+          limit,
           status: activeCard === "all" ? "" : activeCard,
         });
         if (!isMounted) return;
@@ -48,11 +50,16 @@ export const usePayments = () => {
     return () => {
       isMounted = false;
     };
-  }, [userId, page, activeCard]);
+  }, [userId, page, limit, activeCard]);
 
   // Each card starts on its own first page
   const handleCardChange = useCallback((cardId) => {
     setActiveCard(cardId);
+    setPage(1);
+  }, []);
+
+  const handleLimitChange = useCallback((newLimit) => {
+    setLimit(newLimit);
     setPage(1);
   }, []);
 
@@ -64,7 +71,10 @@ export const usePayments = () => {
     paginationMeta,
     activeCard,
     loading,
+    page,
+    limit,
     setPage,
+    handleLimitChange,
     handleCardChange,
   };
 };

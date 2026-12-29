@@ -8,6 +8,7 @@ import { toast } from "react-toastify";
 import { calculateCartTotals } from "../utils/cartCalculation";
 import { onCartPlaceOrder } from "../services/cart.service";
 import { handleGetAddressApi } from "../../address/services/address.service.api";
+import { track } from "@/analytics";
 import {
   updateCartQtyApi,
   removeFromCartApi,
@@ -166,6 +167,7 @@ export const useCart = () => {
 
   // Clear entire cart
   const handleClearCart = useCallback(async () => {
+    track("Clear cart");
     dispatch(setStoreId(null));
 
     if (isLogin) {

@@ -1,4 +1,5 @@
-import React, { useState } from "react";
+/* global __BUILD_YEAR__ */
+import React, { useState, useSyncExternalStore } from "react";
 import { Link } from "react-router-dom";
 import { useSelector } from "react-redux";
 import { Mail, Phone, MapPin, ArrowRight, CheckCircle2 } from "lucide-react";
@@ -6,8 +7,20 @@ import { toast } from "react-toastify";
 
 import { novexa_logo } from "@/assets";
 import { useModal, MODAL_TYPES } from "@/components";
+import { track } from "@/analytics";
+import { setNovieHidden, useNovieHidden } from "@/app/avatar/novieVisibility";
+
+const subscribeToNothing = () => () => {};
 
 function Footer() {
+  const isNovieHidden = useNovieHidden();
+  // The landing page HTML is built ahead of time, so the first render must use
+  // the year it was built in; the real year follows straight after.
+  const year = useSyncExternalStore(
+    subscribeToNothing,
+    () => new Date().getFullYear(),
+    () => __BUILD_YEAR__,
+  );
   const { isAuthenticated: isLogin } = useSelector((state) => state.auth);
   const { openModal } = useModal();
   const [email, setEmail] = useState("");
@@ -18,6 +31,7 @@ function Footer() {
     const trimmed = email.trim();
     if (!trimmed) return;
     setSubscribed(true);
+    track("Newsletter sign up");
     setEmail("");
     toast.success("Thank you for subscribing to Novexa alerts!");
   }
@@ -49,6 +63,7 @@ function Footer() {
             <form onSubmit={handleSubscribe} className="flex w-full md:w-auto min-w-0">
               <input
                 type="email"
+                aria-label="Email address"
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
@@ -57,6 +72,7 @@ function Footer() {
               />
               <button
                 type="submit"
+                aria-label="Subscribe"
                 className="flex items-center justify-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold px-4 sm:px-5 rounded-r-xl transition-colors cursor-pointer"
               >
                 <span className="hidden sm:inline">Subscribe</span>
@@ -73,7 +89,9 @@ function Footer() {
         <div className="col-span-2">
           <Link to="/" className="inline-flex items-center">
             <img
-              className="h-8 brightness-0 invert opacity-90"
+              width={146}
+              height={38}
+              className="h-8 w-auto brightness-0 invert opacity-90"
               src={novexa_logo}
               alt="Novexa logo"
             />
@@ -81,7 +99,7 @@ function Footer() {
           <p className="text-sm text-gray-400 my-2.5 max-w-xs leading-relaxed">
             From everyday essentials to fresh farm produce, discover and order from trusted local stores all in one place.
           </p>
-          <ul className="space-y-2.5 text-sm text-gray-400 mt-4">
+          <ul className="space-y-1.5 text-sm text-gray-400 mt-4">
             <li className="flex items-center gap-2">
               <MapPin className="w-4 h-4 text-emerald-500 shrink-0" />
               <span>Ahmedabad, Gujarat, India</span>
@@ -90,7 +108,7 @@ function Footer() {
               <Phone className="w-4 h-4 text-emerald-500 shrink-0" />
               <a
                 href="tel:+910123456789"
-                className="hover:text-white transition-colors"
+                className="inline-block py-0.5 hover:text-white transition-colors"
               >
                 +91 01234 56789
               </a>
@@ -99,7 +117,7 @@ function Footer() {
               <Mail className="w-4 h-4 text-emerald-500 shrink-0" />
               <a
                 href="mailto:support@example.com"
-                className="hover:text-white transition-colors"
+                className="inline-block py-0.5 hover:text-white transition-colors"
               >
                 support@example.com
               </a>
@@ -109,14 +127,14 @@ function Footer() {
 
         {/* Explore Column */}
         <div>
-          <h3 className="text-xs font-bold text-white tracking-widest uppercase mb-4">
+          <h2 className="text-xs font-bold text-white tracking-widest uppercase mb-4">
             Explore
-          </h3>
-          <ul className="space-y-2.5">
+          </h2>
+          <ul className="space-y-1.5">
             <li>
               <Link
                 to="/stores"
-                className="text-sm text-gray-400 hover:text-white transition-colors"
+                className="inline-block py-0.5 text-sm text-gray-400 hover:text-white transition-colors"
               >
                 Browse Stores
               </Link>
@@ -124,7 +142,7 @@ function Footer() {
             <li>
               <Link
                 to="/cart"
-                className="text-sm text-gray-400 hover:text-white transition-colors"
+                className="inline-block py-0.5 text-sm text-gray-400 hover:text-white transition-colors"
               >
                 Shopping Cart
               </Link>
@@ -132,7 +150,7 @@ function Footer() {
             <li>
               <Link
                 to="/orders"
-                className="text-sm text-gray-400 hover:text-white transition-colors"
+                className="inline-block py-0.5 text-sm text-gray-400 hover:text-white transition-colors"
               >
                 Track Orders
               </Link>
@@ -140,7 +158,7 @@ function Footer() {
             <li>
               <Link
                 to="/wishlist"
-                className="text-sm text-gray-400 hover:text-white transition-colors"
+                className="inline-block py-0.5 text-sm text-gray-400 hover:text-white transition-colors"
               >
                 Favourite Stores
               </Link>
@@ -150,15 +168,15 @@ function Footer() {
 
         {/* Partner Column */}
         <div>
-          <h3 className="text-xs font-bold text-white tracking-widest uppercase mb-4">
+          <h2 className="text-xs font-bold text-white tracking-widest uppercase mb-4">
             Partner
-          </h3>
-          <ul className="space-y-2.5">
+          </h2>
+          <ul className="space-y-1.5">
             <li>
               <button
                 type="button"
                 onClick={() => openModal(MODAL_TYPES.SIGNUP, { role: "seller" })}
-                className="text-sm text-gray-400 hover:text-white transition-colors text-left cursor-pointer border-none bg-transparent p-0"
+                className="text-sm text-gray-400 hover:text-white transition-colors text-left cursor-pointer border-none bg-transparent px-0 py-0.5"
               >
                 Become a Seller
               </button>
@@ -167,7 +185,7 @@ function Footer() {
               <button
                 type="button"
                 onClick={() => openModal(MODAL_TYPES.SIGNUP, { role: "driver" })}
-                className="text-sm text-gray-400 hover:text-white transition-colors text-left cursor-pointer border-none bg-transparent p-0"
+                className="text-sm text-gray-400 hover:text-white transition-colors text-left cursor-pointer border-none bg-transparent px-0 py-0.5"
               >
                 Join as Driver
               </button>
@@ -175,7 +193,7 @@ function Footer() {
             <li>
               <Link
                 to="/dashboard"
-                className="text-sm text-gray-400 hover:text-white transition-colors"
+                className="inline-block py-0.5 text-sm text-gray-400 hover:text-white transition-colors"
               >
                 Store Dashboard
               </Link>
@@ -185,14 +203,14 @@ function Footer() {
 
         {/* Legal & Help Column */}
         <div>
-          <h3 className="text-xs font-bold text-white tracking-widest uppercase mb-4">
+          <h2 className="text-xs font-bold text-white tracking-widest uppercase mb-4">
             Legal & Support
-          </h3>
-          <ul className="space-y-2.5">
+          </h2>
+          <ul className="space-y-1.5">
             <li>
               <Link
                 to="/privacy-policy"
-                className="text-sm text-gray-400 hover:text-white transition-colors"
+                className="inline-block py-0.5 text-sm text-gray-400 hover:text-white transition-colors"
               >
                 Privacy Policy
               </Link>
@@ -200,7 +218,7 @@ function Footer() {
             <li>
               <Link
                 to="/terms-and-conditions"
-                className="text-sm text-gray-400 hover:text-white transition-colors"
+                className="inline-block py-0.5 text-sm text-gray-400 hover:text-white transition-colors"
               >
                 Terms of Service
               </Link>
@@ -208,7 +226,7 @@ function Footer() {
             <li>
               <Link
                 to="/refund-policy"
-                className="text-sm text-gray-400 hover:text-white transition-colors"
+                className="inline-block py-0.5 text-sm text-gray-400 hover:text-white transition-colors"
               >
                 Refund Policy
               </Link>
@@ -216,7 +234,7 @@ function Footer() {
             <li>
               <Link
                 to="/help-support"
-                className="text-sm text-gray-400 hover:text-white transition-colors"
+                className="inline-block py-0.5 text-sm text-gray-400 hover:text-white transition-colors"
               >
                 Help & Support
               </Link>
@@ -228,9 +246,18 @@ function Footer() {
       {/* Bottom bar */}
       <div className="border-t border-white/10">
         <div className="max-w-[100rem] mx-auto px-5 sm:px-10 py-5 flex flex-col-reverse sm:flex-row items-center justify-between gap-4">
-          <p className="text-xs text-gray-500">
-            © {new Date().getFullYear()} Novexa. All rights reserved.
+          <p className="text-xs text-gray-400">
+            © {year} Novexa. All rights reserved.
           </p>
+          {isNovieHidden && (
+            <button
+              type="button"
+              onClick={() => setNovieHidden(false)}
+              className="py-1 text-xs text-gray-400 hover:text-white underline underline-offset-4 transition-colors"
+            >
+              Show Novie
+            </button>
+          )}
           <div className="flex items-center gap-3">
             {[
               { abbr: "f", label: "Facebook" },

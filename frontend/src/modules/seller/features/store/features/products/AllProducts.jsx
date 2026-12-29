@@ -4,6 +4,7 @@ import { useSelector } from "react-redux";
 import ProductBuyCard from "./ProductBuyCard";
 import api from "@/configs/api";
 import { Store, ArrowLeft } from "lucide-react";
+import { track } from "@/analytics";
 
 function AllProducts() {
   const { restId = null } = useParams();
@@ -14,6 +15,11 @@ function AllProducts() {
   const [isLoading, setIsLoading] = useState(true);
   const productsList = useSelector((state) => state.product.productsList);
   const { isAuthenticated: isLogin } = useSelector((state) => state.auth);
+
+  const storeName = storeInfo?.store_name;
+  useEffect(() => {
+    if (storeName) track("Store opened", { store: storeName });
+  }, [storeName]);
 
   useEffect(() => {
     let isMounted = true;
@@ -175,6 +181,8 @@ function AllProducts() {
           </li>
         </ol>
       </nav>
+
+      <h1 className="sr-only">{storeInfo?.store_name || "Store"} menu</h1>
 
       {!isStoreOpen ? (
         /* CLOSED STORE VIEW */

@@ -12,6 +12,7 @@ import { ShoppingCartIcon, Loader2 } from "lucide-react";
 import api from "@/configs/api";
 import { addToCartApi, updateCartQtyApi, removeFromCartApi } from "@/modules/cart/services/cart.api";
 import { mascot } from "@/app/avatar";
+import { track } from "@/analytics";
 
 function ProductBuyCard({
   name,
@@ -93,6 +94,7 @@ function ProductBuyCard({
             type: "warning",
             onConfirm: async () => {
               await commitCartUpdate([newProduct], restId);
+              track("Add to cart", { product: name });
               if (isLogin && currentUser?._id) {
                 try {
                   await addToCartApi(currentUser._id, itemId, restId, 1);
@@ -114,6 +116,7 @@ function ProductBuyCard({
 
         const updatedCart = [...cartItems, newProduct];
         await commitCartUpdate(updatedCart, restId);
+        track("Add to cart", { product: name });
 
         if (isLogin && currentUser?._id) {
           try {
@@ -273,12 +276,12 @@ function ProductBuyCard({
                 ₹{is_offer_available && offer_price ? offer_price : price}
               </span>
               {is_offer_available && offer_price && (
-                <span className="text-[9px] text-gray-400 line-through">
+                <span className="text-[9px] text-gray-500 line-through">
                   ₹{price}
                 </span>
               )}
             </div>
-            <span className="text-gray-400 text-[9px] sm:text-[10px] block leading-none mt-0.5">
+            <span className="text-gray-500 text-[9px] sm:text-[10px] block leading-none mt-0.5">
               /per unit
             </span>
           </div>

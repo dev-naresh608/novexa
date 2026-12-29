@@ -4,10 +4,19 @@ import { bottom_banner } from "@/assets";
 import Category from "./Category";
 import { useSelector } from "react-redux";
 import { leftPanelItems } from "@/constants/navigation";
-import { Menu, X, Truck, Leaf, Coins, ShieldCheck } from "lucide-react";
+import {
+  Truck,
+  Leaf,
+  Coins,
+  ShieldCheck,
+  PanelLeftClose,
+  PanelLeftOpen,
+} from "lucide-react";
 import { NavLink, Outlet, useLocation } from "react-router-dom";
 import PageLoader from "@/components/common/PageLoader";
 import MobileBottomNav from "@/components/navigation/MobileBottomNav";
+
+const BANNER_SIZES = "(min-width: 768px) 46vw, 88vw";
 
 function Home() {
   const location = useLocation();
@@ -15,7 +24,6 @@ function Home() {
     (state) => state.auth
   );
   const guestCart = useSelector((state) => state.cart.guestCart || []);
-  const unreadCount = useSelector((state) => state.notification?.unreadCount || 0);
 
   const cartItems = isLogin ? (currentUser?.myCart || []) : guestCart;
   const userRole = currentUser?.role || "customer";
@@ -48,42 +56,55 @@ function Home() {
       ];
       return (
         <div className="h-full flex flex-col bg-white overflow-y-auto custom-scrollbar">
-          <Hero />
-          <Category />
-          <BlogSection />
-          <section className="px-4 sm:px-6 lg:px-10 py-10 sm:py-14 bg-gray-50/80">
-            <div className="mx-auto max-w-[100rem] flex flex-col md:flex-row gap-8 md:gap-12 bg-gradient-to-br from-sky-100 to-blue-200 rounded-3xl p-5 sm:p-8 lg:p-10 md:items-center shadow-sm">
-              {/* left  */}
-              <div className="w-full md:w-1/2 shrink-0">
-                <img src={bottom_banner} alt="bottom banner image" className="w-full h-auto rounded-2xl object-contain" />
-              </div>
-              {/* right  */}
-              <div className="w-full">
-                <div>
-                  <div className="text-green-700 text-2xl sm:text-3xl lg:text-4xl font-semibold mb-5 leading-tight">
-                    <p>Why We Are the Best?</p>
+          <main>
+            <Hero />
+            <Category />
+            <BlogSection />
+            <section className="px-4 sm:px-6 lg:px-10 py-10 sm:py-14 bg-gray-50/80">
+              <div className="mx-auto max-w-[100rem] flex flex-col md:flex-row gap-8 md:gap-12 bg-gradient-to-br from-sky-100 to-blue-200 rounded-3xl p-5 sm:p-8 lg:p-10 md:items-center shadow-sm">
+                {/* left  */}
+                <div className="w-full md:w-1/2 shrink-0">
+                  <picture>
+                    <source type="image/avif" srcSet={bottom_banner.avif} sizes={BANNER_SIZES} />
+                    <source type="image/webp" srcSet={bottom_banner.webp} sizes={BANNER_SIZES} />
+                    <img
+                      src={bottom_banner.src}
+                      width={bottom_banner.width}
+                      height={bottom_banner.height}
+                      loading="lazy"
+                      alt="bottom banner image"
+                      className="w-full h-auto rounded-2xl object-contain"
+                    />
+                  </picture>
+                </div>
+                {/* right  */}
+                <div className="w-full">
+                  <div>
+                    <div className="text-green-700 text-2xl sm:text-3xl lg:text-4xl font-semibold mb-5 leading-tight">
+                      <p>Why We Are the Best?</p>
+                    </div>
+                    {items.map((item, i) => {
+                      return (
+                        <div key={i} className="flex items-center gap-3 sm:gap-4 my-3">
+                          <div className="w-12 h-12 bg-white rounded-full flex items-center justify-center text-green-700 border border-green-100 shadow-sm flex-shrink-0">
+                            {item.icon}
+                          </div>
+                          <div>
+                            <p className="font-semibold text-base sm:text-lg lg:text-xl text-[#364153]">
+                              {item.text}
+                            </p>
+                            <p className="text-[#7b7985] text-xs sm:text-sm">
+                              {item.text_info}
+                            </p>
+                          </div>
+                        </div>
+                      );
+                    })}
                   </div>
-                  {items.map((item, i) => {
-                    return (
-                      <div key={i} className="flex items-center gap-3 sm:gap-4 my-3">
-                        <div className="w-12 h-12 bg-white rounded-full flex items-center justify-center text-green-700 border border-green-100 shadow-sm flex-shrink-0">
-                          {item.icon}
-                        </div>
-                        <div>
-                          <p className="font-semibold text-base sm:text-lg lg:text-xl text-[#364153]">
-                            {item.text}
-                          </p>
-                          <p className="text-[#7b7985] text-xs sm:text-sm">
-                            {item.text_info}
-                          </p>
-                        </div>
-                      </div>
-                    );
-                  })}
                 </div>
               </div>
-            </div>
-          </section>
+            </section>
+          </main>
           <Footer />
         </div>
       );
@@ -102,93 +123,65 @@ function Home() {
     );
   }
 
+  const menuItems = leftPanelItems.filter(
+    (item) =>
+      (userRole === "customer" && item.showToCustomer) ||
+      (userRole === "seller" && item.showToSeller) ||
+      (userRole === "driver" && item.showToDriver),
+  );
+
   // If user IS logged in: Render Dashboard / Sidebar panel layout!
   return (
     <div className="flex h-full overflow-hidden relative">
       {/* Left panel (Desktop & Tablet only - hidden on mobile) */}
-      <aside className="hidden md:block relative bg-white h-full shrink-0 pt-3 overflow-y-auto scrollbar-none [&::-webkit-scrollbar]:hidden border-r border-gray-100">
-        <div>
-          <div className="p-3 space-y-1">
-            {/* for customer  */}
-            {userRole === "customer" &&
-              leftPanelItems
-                .filter((item) => item.showToCustomer)
-                .map((item, i) => (
-                  <NavLink
-                    key={i}
-                    to={item.to}
-                    className={({ isActive }) => {
-                      return `relative hover:scale-105 duration-150 flex gap-2.5 text-sm items-center font-semibold w-full px-2 py-1.5 rounded-md hover:bg-green-800 hover:text-white hover:shadow-md group whitespace-nowrap ${isActive ? "bg-green-800 text-white shadow-md" : "bg-none text-green-800"}`;
-                    }}
-                  >
-                    <div className="relative flex items-center justify-center">
-                      {item.svg}
-                      {item.to === "/cart" && cartItems?.length > 0 && (
-                        <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-green-500 ring-2 ring-white" />
-                      )}
-                      {item.to === "/allnotifications" && unreadCount > 0 && (
-                        <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-red-500 ring-2 ring-white animate-pulse" />
-                      )}
-                    </div>
-                    {isLeftPanelOpen && <span>{item.children}</span>}
-                  </NavLink>
-                ))}
-
-            {/* for seller  */}
-            {userRole === "seller" &&
-              leftPanelItems
-                .filter((item) => item.showToSeller)
-                .map((item, i) => (
-                  <NavLink
-                    key={i}
-                    to={item.to}
-                    className={({ isActive }) => {
-                      return `relative flex gap-2.5 text-sm items-center font-semibold w-full px-2 py-1.5 rounded-md hover:bg-green-800 hover:text-white hover:shadow-md group whitespace-nowrap ${isActive ? "bg-green-800 text-white shadow-md" : "bg-none text-green-800/80"}`;
-                    }}
-                  >
-                    <div className="relative flex items-center justify-center">
-                      {item.svg}
-                      {item.to === "/allnotifications" && unreadCount > 0 && (
-                        <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-red-500 ring-2 ring-white animate-pulse" />
-                      )}
-                    </div>
-                    {isLeftPanelOpen && <span>{item.children}</span>}
-                  </NavLink>
-                ))}
-
-            {/* for driver  */}
-            {userRole === "driver" &&
-              leftPanelItems
-                .filter((item) => item.showToDriver)
-                .map((item, i) => (
-                  <NavLink
-                    key={i}
-                    to={item.to}
-                    className={({ isActive }) => {
-                      return `relative flex gap-2.5 text-sm items-center font-semibold w-full px-2 py-1.5 rounded-md hover:bg-green-800 hover:text-white hover:shadow-md group whitespace-nowrap ${isActive ? "bg-green-800 text-white shadow-md" : "bg-none text-green-800/80"}`;
-                    }}
-                  >
-                    <div className="relative flex items-center justify-center">
-                      {item.svg}
-                      {item.to === "/allnotifications" && unreadCount > 0 && (
-                        <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-red-500 ring-2 ring-white animate-pulse" />
-                      )}
-                    </div>
-                    {isLeftPanelOpen && <span>{item.children}</span>}
-                  </NavLink>
-                ))}
-          </div>
-
-          <div className="absolute z-50 right-0 top-0">
-            <button onClick={() => setIsLeftPanelOpen((prev) => !prev)}>
-              {isLeftPanelOpen ? "✘" : <Menu size={15} />}
-            </button>
-          </div>
+      <aside
+        className={`hidden md:flex flex-col bg-white h-full shrink-0 overflow-y-auto scrollbar-none [&::-webkit-scrollbar]:hidden border-r border-gray-200/80 transition-[width] duration-200 ${
+          isLeftPanelOpen ? "w-52" : "w-16"
+        }`}
+      >
+        <div className={`flex px-3 pt-3 ${isLeftPanelOpen ? "justify-end" : "justify-center"}`}>
+          <button
+            type="button"
+            aria-label={isLeftPanelOpen ? "Collapse menu" : "Expand menu"}
+            title={isLeftPanelOpen ? "Collapse menu" : "Expand menu"}
+            onClick={() => setIsLeftPanelOpen((prev) => !prev)}
+            className="flex h-8 w-8 items-center justify-center rounded-lg text-gray-500 hover:text-gray-800 hover:bg-gray-100 transition-colors"
+          >
+            {isLeftPanelOpen ? <PanelLeftClose size={17} /> : <PanelLeftOpen size={17} />}
+          </button>
         </div>
+
+        <nav aria-label="Main menu" className="px-3 pt-1 pb-4 space-y-1">
+          {menuItems.map((item) => (
+            <NavLink
+              key={item.to}
+              to={item.to}
+              aria-label={item.children}
+              title={isLeftPanelOpen ? undefined : item.children}
+              className={({ isActive }) =>
+                `flex items-center gap-3 w-full h-9 rounded-lg text-sm font-medium whitespace-nowrap transition-colors ${
+                  isLeftPanelOpen ? "px-3" : "justify-center"
+                } ${
+                  isActive
+                    ? "bg-green-800 text-white shadow-sm"
+                    : "text-gray-600 hover:bg-green-50 hover:text-green-800"
+                }`
+              }
+            >
+              <span className="relative flex items-center justify-center shrink-0">
+                {item.svg}
+                {item.to === "/cart" && cartItems?.length > 0 && (
+                  <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-green-500 ring-2 ring-white" />
+                )}
+              </span>
+              {isLeftPanelOpen && <span>{item.children}</span>}
+            </NavLink>
+          ))}
+        </nav>
       </aside>
 
       {/* Main content panel */}
-      <main className="flex-1 h-full bg-gray-100 p-4 sm:p-6 pb-20 md:pb-6 overflow-y-auto custom-scrollbar">
+      <main className="flex-1 h-full bg-gray-100 p-4 sm:p-5 pb-20 md:pb-5 overflow-y-auto [scrollbar-gutter:stable] custom-scrollbar">
         <Suspense fallback={<PageLoader />}>
           <Outlet />
         </Suspense>

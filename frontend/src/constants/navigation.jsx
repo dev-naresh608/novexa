@@ -10,26 +10,17 @@ import {
   ScrollText,
   Package,
   CopyPlus,
-  Bell,
+  LayoutDashboard,
+  History,
+  Wallet,
+  Car,
 } from "lucide-react";
 
 export const leftPanelItems = [
   {
     children: "Dashboard",
     to: "/dashboard",
-    svg: (
-      <svg
-        xmlns="http://www.w3.org/2000/svg"
-        width="18"
-        height="18"
-        viewBox="0 0 24 24"
-        id="widgets"
-        className="group-hover:fill-white fill-current"
-      >
-        <path fill="none" d="M0 0h24v24H0V0z"></path>
-        <path d="M13 14v6c0 .55.45 1 1 1h6c.55 0 1-.45 1-1v-6c0-.55-.45-1-1-1h-6c-.55 0-1 .45-1 1zm-9 7h6c.55 0 1-.45 1-1v-6c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v6c0 .55.45 1 1 1zM3 4v6c0 .55.45 1 1 1h6c.55 0 1-.45 1-1V4c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1zm12.95-1.6L11.7 6.64c-.39.39-.39 1.02 0 1.41l4.25 4.25c.39.39 1.02.39 1.41 0l4.25-4.25c.39-.39.39-1.02 0-1.41L17.37 2.4c-.39-.39-1.03-.39-1.42 0z"></path>
-      </svg>
-    ),
+    svg: <LayoutDashboard size={18} />,
     showToCustomer: true,
     showToSeller: true,
     showToAdmin: false,
@@ -66,7 +57,7 @@ export const leftPanelItems = [
   {
     children: "Current Orders",
     to: "/active-orders",
-    svg: <Bike size={20} />,
+    svg: <Bike size={18} />,
     showToCustomer: true,
     showToSeller: true,
     showToAdmin: false,
@@ -102,9 +93,9 @@ export const leftPanelItems = [
   },
   // for driver
   {
-    children: " Delivery History",
+    children: "Delivery History",
     to: "/deliveryHistory",
-    svg: "⟲",
+    svg: <History size={18} />,
     showToCustomer: false,
     showToSeller: false,
     showToAdmin: false,
@@ -113,7 +104,7 @@ export const leftPanelItems = [
   {
     children: "Earnings",
     to: "/earnings",
-    svg: "💰",
+    svg: <Wallet size={18} />,
     showToCustomer: false,
     showToSeller: false,
     showToAdmin: false,
@@ -122,7 +113,7 @@ export const leftPanelItems = [
   {
     children: "Vehicle Details",
     to: "/vehicleDetails",
-    svg: "🚗",
+    svg: <Car size={18} />,
     showToCustomer: false,
     showToSeller: false,
     showToAdmin: false,

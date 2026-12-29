@@ -35,71 +35,74 @@ export const MascotSpeechBubble = ({
   };
 
   return (
-    <div
-      role="status"
-      aria-live="polite"
-      style={style}
-      className="fixed z-[100] w-64 sm:w-72 max-w-[calc(100vw-20px)] rounded-2xl bg-white/95 backdrop-blur-md p-3.5 shadow-xl border border-indigo-100/80 transition-all duration-300 ease-out animate-in fade-in select-none pointer-events-auto"
-    >
-      {/* Speech bubble pointer / triangle tail pointing towards Novie */}
+    <div role="status" aria-live="polite">
+      {/* Keyed by message: a new text is a new box, so a longer or shorter tip
+          never pushes the old one around (that counts as layout shift). */}
       <div
-        className={`absolute w-3.5 h-3.5 bg-white transform rotate-45 shadow-xs pointer-events-none ${
-          direction === "up"
-            ? "-bottom-1.5 border-r border-b border-indigo-100/80"
-            : "-top-1.5 border-l border-t border-indigo-100/80"
-        } ${
-          align === "left"
-            ? "left-6 sm:left-8"
-            : "right-6 sm:right-8"
-        }`}
-        aria-hidden="true"
-      />
+        key={message}
+        style={style}
+        className="fixed z-[100] w-64 sm:w-72 max-w-[calc(100vw-20px)] rounded-2xl bg-white/95 backdrop-blur-md p-3.5 shadow-xl border border-indigo-100/80 transition-all duration-300 ease-out animate-in fade-in select-none pointer-events-auto"
+      >
+        {/* Speech bubble pointer / triangle tail pointing towards Novie */}
+        <div
+          className={`absolute w-3.5 h-3.5 bg-white transform rotate-45 shadow-xs pointer-events-none ${
+            direction === "up"
+              ? "-bottom-1.5 border-r border-b border-indigo-100/80"
+              : "-top-1.5 border-l border-t border-indigo-100/80"
+          } ${
+            align === "left"
+              ? "left-6 sm:left-8"
+              : "right-6 sm:right-8"
+          }`}
+          aria-hidden="true"
+        />
 
-      {/* Header bar */}
-      <div className="flex items-center justify-between gap-1 pb-2 mb-2 border-b border-gray-100 text-xs">
-        <div className="flex items-center gap-1.5 font-bold text-gray-800">
-          <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-          <span>Novie</span>
-          <span
-            className={`px-1.5 py-0.5 rounded-full text-[10px] font-semibold border ${badge.color}`}
-          >
-            {badge.label}
-          </span>
+        {/* Header bar */}
+        <div className="flex items-center justify-between gap-1 pb-2 mb-2 border-b border-gray-100 text-xs">
+          <div className="flex items-center gap-1.5 font-bold text-gray-800">
+            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+            <span>Novie</span>
+            <span
+              className={`px-1.5 py-0.5 rounded-full text-[10px] font-semibold border ${badge.color}`}
+            >
+              {badge.label}
+            </span>
+          </div>
+
+          <div className="flex items-center gap-1">
+            {/* Dismiss button */}
+            <button
+              type="button"
+              onClick={onClose}
+              title="Dismiss tip"
+              className="p-1.5 rounded-lg text-gray-500 hover:text-gray-700 hover:bg-gray-100 transition-colors cursor-pointer"
+              aria-label="Close speech bubble"
+            >
+              <X size={13} />
+            </button>
+          </div>
         </div>
 
-        <div className="flex items-center gap-1">
-          {/* Dismiss button */}
-          <button
-            type="button"
-            onClick={onClose}
-            title="Dismiss tip"
-            className="p-1 rounded-lg text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition-colors cursor-pointer"
-            aria-label="Close speech bubble"
-          >
-            <X size={13} />
-          </button>
-        </div>
+        {/* Body message */}
+        <p className="text-xs leading-relaxed text-gray-700 font-medium">
+          {message}
+        </p>
+
+        {/* Bottom actions: Next Tip button if not sleeping */}
+        {!isSleeping && onNextTip && (
+          <div className="mt-2.5 pt-2 border-t border-gray-100/80 flex items-center justify-between text-[11px]">
+            <span className="text-gray-600 font-normal">Tap Novie for fun!</span>
+            <button
+              type="button"
+              onClick={onNextTip}
+              className="inline-flex min-h-6 items-center gap-1 text-indigo-600 hover:text-indigo-700 font-semibold transition-colors hover:underline cursor-pointer"
+            >
+              <Lightbulb size={12} />
+              <span>Next Tip</span>
+            </button>
+          </div>
+        )}
       </div>
-
-      {/* Body message */}
-      <p className="text-xs leading-relaxed text-gray-700 font-medium">
-        {message}
-      </p>
-
-      {/* Bottom actions: Next Tip button if not sleeping */}
-      {!isSleeping && onNextTip && (
-        <div className="mt-2.5 pt-2 border-t border-gray-100/80 flex items-center justify-between text-[11px]">
-          <span className="text-gray-400 font-normal">Tap Novie for fun!</span>
-          <button
-            type="button"
-            onClick={onNextTip}
-            className="inline-flex items-center gap-1 text-indigo-600 hover:text-indigo-700 font-semibold transition-colors hover:underline cursor-pointer"
-          >
-            <Lightbulb size={12} />
-            <span>Next Tip</span>
-          </button>
-        </div>
-      )}
     </div>
   );
 };

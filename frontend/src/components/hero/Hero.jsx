@@ -29,6 +29,10 @@ const CATEGORY_CARDS = [
   { icon: Shirt, label: "Fashion", className: "bottom-10 right-2 lg:right-0", delay: "1.8s" },
 ];
 
+// Matches the max-width steps of the image wrapper below.
+const HERO_SIZES =
+  "(min-width: 1536px) 672px, (min-width: 1024px) 512px, (min-width: 768px) 448px, (min-width: 640px) 384px, (min-width: 400px) 300px, 260px";
+
 function Hero() {
   const [, setSearchParams] = useSearchParams();
   const { openModal } = useModal();
@@ -106,12 +110,19 @@ function Hero() {
           {/* right content */}
           <div className="relative flex justify-center lg:justify-end mt-2 lg:mt-0 pb-4">
             <div className="relative w-full max-w-[260px] min-[400px]:max-w-[300px] sm:max-w-sm md:max-w-md lg:max-w-lg 2xl:max-w-2xl">
-              <img
-                src={heroBannerImage}
-                fetchPriority="high"
-                alt="Novexa shopper browsing trusted local stores"
-                className="w-full h-auto object-contain drop-shadow-xl"
-              />
+              <picture>
+                <source type="image/avif" srcSet={heroBannerImage.avif} sizes={HERO_SIZES} />
+                <source type="image/webp" srcSet={heroBannerImage.webp} sizes={HERO_SIZES} />
+                <img
+                  src={heroBannerImage.src}
+                  width={heroBannerImage.width}
+                  height={heroBannerImage.height}
+                  fetchPriority="high"
+                  decoding="sync"
+                  alt="Novexa shopper browsing trusted local stores"
+                  className="w-full h-auto object-contain drop-shadow-xl"
+                />
+              </picture>
 
               {/* floating category cards */}
               {CATEGORY_CARDS.map((card) => {

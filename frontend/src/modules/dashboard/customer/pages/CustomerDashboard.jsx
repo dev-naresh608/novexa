@@ -22,34 +22,34 @@ const renderStatusBadge = (status) => {
 
   if (["completed", "delivered"].includes(normalized)) {
     return (
-      <span className="bg-emerald-100 text-emerald-700 px-2.5 py-0.5 rounded-full text-[11px] font-bold capitalize">
+      <span className="bg-emerald-100 text-emerald-700 px-2.5 py-0.5 rounded-full text-[11px] leading-4 font-semibold capitalize">
         {displayLabel}
       </span>
     );
   }
   if (["preparing", "confirmed", "processing", "pending"].includes(normalized)) {
     return (
-      <span className="bg-yellow-100 text-yellow-800 px-2.5 py-0.5 rounded-full text-[11px] font-bold capitalize">
+      <span className="bg-yellow-100 text-yellow-800 px-2.5 py-0.5 rounded-full text-[11px] leading-4 font-semibold capitalize">
         {displayLabel}
       </span>
     );
   }
   if (["out_for_delivery", "shipped", "ready"].includes(normalized)) {
     return (
-      <span className="bg-blue-100 text-blue-700 px-2.5 py-0.5 rounded-full text-[11px] font-bold capitalize">
+      <span className="bg-blue-100 text-blue-700 px-2.5 py-0.5 rounded-full text-[11px] leading-4 font-semibold capitalize">
         {displayLabel}
       </span>
     );
   }
   if (["rejected", "cancelled"].includes(normalized)) {
     return (
-      <span className="bg-red-100 text-red-700 px-2.5 py-0.5 rounded-full text-[11px] font-bold capitalize">
+      <span className="bg-red-100 text-red-700 px-2.5 py-0.5 rounded-full text-[11px] leading-4 font-semibold capitalize">
         {displayLabel}
       </span>
     );
   }
   return (
-    <span className="bg-gray-100 text-gray-700 px-2.5 py-0.5 rounded-full text-[11px] font-bold capitalize">
+    <span className="bg-gray-100 text-gray-700 px-2.5 py-0.5 rounded-full text-[11px] leading-4 font-semibold capitalize">
       {displayLabel}
     </span>
   );
@@ -97,27 +97,27 @@ function CustomerDashboard() {
     getOrderPrice,
   } = useCustomerDashboard();
 
-  const commonCss = "bg-white rounded-2xl border border-gray-200/90 p-4 sm:p-5 shadow-xs";
+  const commonCss = "bg-white rounded-2xl border border-gray-200/90 p-4 sm:p-5";
 
   return (
-    <div className="space-y-3.5 sm:space-y-5 font-sans">
+    <div className="space-y-3.5 sm:space-y-4 font-sans">
       {/* ===== TOP WELCOME BANNER ===== */}
       <div className={commonCss}>
         <div className="flex items-center justify-between gap-2.5 sm:gap-3">
           <div className="min-w-0 flex-1">
-            <p className="text-gray-400 font-bold text-[10px] sm:text-xs uppercase tracking-wider">
+            <p className="text-gray-500 font-medium text-[11px] leading-4 tracking-wide">
               DASHBOARD
             </p>
-            <h1 className="text-base sm:text-2xl lg:text-3xl font-black text-gray-900 tracking-tight mt-0.5 break-words">
+            <h1 className="text-lg sm:text-xl font-bold text-gray-900 tracking-tight mt-0.5 break-words">
               Welcome back, {currentUser?.username ? currentUser.username.split(" ")[0] : "Customer"}
             </h1>
-            <p className="text-[11px] sm:text-sm text-gray-500 mt-0.5 leading-snug">
+            <p className="text-xs sm:text-[13px] text-gray-500 mt-0.5 leading-snug">
               Explore your orders and favorite foods.
             </p>
           </div>
 
           {/* Profile Avatar (Never squishes with aspect-square & shrink-0) */}
-          <div className="shrink-0 w-11 h-11 sm:w-14 sm:h-14 rounded-full border border-orange-200/80 overflow-hidden aspect-square flex items-center justify-center shadow-2xs">
+          <div className="shrink-0 w-11 h-11 rounded-full border border-orange-200/80 overflow-hidden aspect-square flex items-center justify-center">
             {currentUser?.imageUrl || currentUser?.profile_picture ? (
               <img
                 src={currentUser.imageUrl || currentUser.profile_picture}
@@ -126,7 +126,7 @@ function CustomerDashboard() {
               />
             ) : (
               <div className="w-full h-full bg-gradient-to-br from-orange-100 to-amber-100 text-orange-600 flex items-center justify-center">
-                <User size={24} className="sm:size-7" strokeWidth={1.75} />
+                <User size={20} strokeWidth={1.75} />
               </div>
             )}
           </div>
@@ -137,16 +137,16 @@ function CustomerDashboard() {
       <DashboardCards cards={dashboardCards.customer} stats={customerStats} />
 
       {/* ===== MAIN CONTENT GRID ===== */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-5">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-3.5 sm:gap-4">
         {/* ===== RECENT ORDERS ===== */}
         <div className={`lg:col-span-2 ${commonCss}`}>
-          <div className="flex items-center justify-between mb-4 sm:mb-5">
-            <h2 className="text-lg sm:text-xl font-bold text-gray-900">Recent Orders</h2>
+          <div className="flex items-center justify-between mb-3.5">
+            <h2 className="text-base font-semibold text-gray-900">Recent Orders</h2>
 
             {ordersList.length > 0 && (
               <NavLink
                 to="/orders"
-                className="flex items-center gap-1 text-xs font-bold text-emerald-700 hover:text-emerald-800 transition-colors"
+                className="flex items-center gap-1 text-xs font-semibold text-emerald-700 hover:text-emerald-800 transition-colors"
               >
                 View all <ChevronRight size={13} />
               </NavLink>
@@ -157,16 +157,16 @@ function CustomerDashboard() {
           {loadingOrders ? (
             <RecentOrdersSkeleton />
           ) : pastTwoOrders.length > 0 ? (
-            <div className="space-y-3 sm:space-y-4">
+            <div className="space-y-3">
               {pastTwoOrders.map((order, idx) => (
                 <div
                   key={order._id || idx}
                   onClick={() => navigate(`/orders/${order._id}`)}
-                  className="border border-gray-200/80 rounded-xl p-3.5 sm:p-4 transition-all hover:border-gray-300 hover:shadow-xs cursor-pointer bg-white"
+                  className="border border-gray-200/80 rounded-xl p-3.5 transition-all hover:border-gray-300 hover:shadow-xs cursor-pointer bg-white"
                 >
                   <div className="flex items-center justify-between gap-2">
                     <div className="min-w-0 flex-1">
-                      <h3 className="font-bold text-sm sm:text-base text-gray-900 truncate">
+                      <h3 className="font-semibold text-sm text-gray-900 truncate">
                         {getOrderTitle(order)}
                       </h3>
                       <p className="text-gray-500 text-xs mt-0.5 truncate">
@@ -179,8 +179,8 @@ function CustomerDashboard() {
                     </div>
                   </div>
 
-                  <div className="mt-3 sm:mt-4 flex items-center justify-between pt-2 border-t border-gray-100">
-                    <p className="font-bold text-sm sm:text-base text-gray-900">
+                  <div className="mt-2.5 flex items-center justify-between pt-2.5 border-t border-gray-100">
+                    <p className="font-semibold text-sm text-gray-900">
                       {getOrderPrice(order)}
                     </p>
 
@@ -189,7 +189,7 @@ function CustomerDashboard() {
                         type="button"
                         disabled={reorderingOrderId === order._id}
                         onClick={(e) => handleReorder(e, order, navigate)}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200/70 rounded-lg text-xs font-bold transition-colors disabled:opacity-50 cursor-pointer"
+                        className="inline-flex items-center gap-1 px-2.5 py-1 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200/70 rounded-lg text-xs font-semibold transition-colors disabled:opacity-50 cursor-pointer"
                       >
                         {reorderingOrderId === order._id ? (
                           <>
@@ -245,8 +245,8 @@ function CustomerDashboard() {
                 <Phone size={14} className="text-gray-500" strokeWidth={2} />
               </div>
               <div className="min-w-0 flex-1">
-                <p className="text-[11px] text-gray-400 font-medium">Phone</p>
-                <p className="text-xs sm:text-sm font-bold text-gray-900 truncate">
+                <p className="text-[11px] leading-4 text-gray-500">Phone</p>
+                <p className="text-[13px] leading-5 font-semibold text-gray-900 truncate">
                   {currentUser?.phone ? `+91 ${currentUser.phone}` : "Not provided"}
                 </p>
               </div>
@@ -258,9 +258,9 @@ function CustomerDashboard() {
                 <MapPin size={14} className="text-gray-500" strokeWidth={2} />
               </div>
               <div className="flex-1 min-w-0">
-                <p className="text-[11px] text-gray-400 font-medium">Default Address</p>
+                <p className="text-[11px] leading-4 text-gray-500">Default Address</p>
                 {isAddressAvailable ? (
-                  <p className="text-xs sm:text-sm text-gray-800 font-medium leading-snug mt-0.5 line-clamp-2">
+                  <p className="text-[13px] text-gray-800 font-medium leading-snug mt-0.5 line-clamp-2">
                     {currentUserAddress}
                   </p>
                 ) : (

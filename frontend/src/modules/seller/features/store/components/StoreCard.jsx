@@ -1,6 +1,6 @@
 import React, { useState, memo } from "react";
 import { MapPin, Star, Bookmark, ArrowUpRight, Loader2 } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
 import { toast } from "react-toastify";
 import { updateUser } from "@/modules/auth/store/authSlice";
@@ -32,22 +32,16 @@ function StoreCard({
     ),
   );
 
-  const goToStore = () => {
-    navigate(`/stores/menu/${id}`, {
-      state: {
-        is_store_open,
-        store_name: name,
-        store_address: address,
-        store_type: storeType,
-      },
-    });
+  const storePath = `/stores/menu/${id}`;
+  const storeState = {
+    is_store_open,
+    store_name: name,
+    store_address: address,
+    store_type: storeType,
   };
 
-  const handleCardKeyDown = (e) => {
-    if (e.key === "Enter" || e.key === " ") {
-      e.preventDefault();
-      goToStore();
-    }
+  const goToStore = () => {
+    navigate(storePath, { state: storeState });
   };
 
   const handleToggleSave = async (e) => {
@@ -98,11 +92,8 @@ function StoreCard({
 
   return (
     <div
-      role="button"
-      tabIndex={0}
       onClick={goToStore}
-      onKeyDown={handleCardKeyDown}
-      className="group flex items-center gap-3 sm:gap-4 bg-white p-3 sm:p-3.5 rounded-2xl border border-gray-100 shadow-xs hover:border-gray-200 hover:shadow-md transition-all duration-200 ease-out outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 select-none cursor-pointer"
+      className="group flex items-center gap-3 sm:gap-4 bg-white p-3 sm:p-3.5 rounded-2xl border border-gray-100 shadow-xs hover:border-gray-200 hover:shadow-md transition-all duration-200 ease-out has-[a:focus-visible]:ring-2 has-[a:focus-visible]:ring-emerald-500 select-none cursor-pointer"
     >
       {/* Store Image */}
       <div className="relative shrink-0 w-20 h-20 sm:w-22 sm:h-22 rounded-xl overflow-hidden bg-gray-100 border border-gray-100">
@@ -127,7 +118,14 @@ function StoreCard({
           {/* Header Row: Name & Rating */}
           <div className="flex items-start justify-between gap-2">
             <h2 className="text-sm sm:text-base font-semibold text-gray-800 group-hover:text-emerald-700 transition-colors truncate">
-              {name}
+              <Link
+                to={storePath}
+                state={storeState}
+                onClick={(e) => e.stopPropagation()}
+                className="outline-none"
+              >
+                {name}
+              </Link>
             </h2>
             <span className="flex items-center gap-1 text-xs font-semibold text-gray-600 shrink-0">
               <Star size={13} fill="#166534" stroke="#166534" />
@@ -150,7 +148,7 @@ function StoreCard({
           </div>
 
           {/* Address */}
-          <p className="text-xs text-gray-400 flex items-center gap-1 mt-1 truncate">
+          <p className="text-xs text-gray-500 flex items-center gap-1 mt-1 truncate">
             <MapPin size={13} className="shrink-0 text-gray-400" />
             <span className="truncate">{address}</span>
           </p>
@@ -174,7 +172,7 @@ function StoreCard({
               type="button"
               disabled={isSaving}
               onClick={handleToggleSave}
-              className="inline-flex items-center gap-1 text-xs text-gray-400 hover:text-gray-700 transition-colors cursor-pointer outline-none bg-transparent border-none p-0 disabled:opacity-50"
+              className="inline-flex items-center gap-1 min-h-6 text-xs text-gray-500 hover:text-gray-700 transition-colors cursor-pointer outline-none bg-transparent border-none p-0 disabled:opacity-50"
               aria-label={isStoreSaved ? "Remove from saved" : "Save store"}
             >
               {isSaving ? (

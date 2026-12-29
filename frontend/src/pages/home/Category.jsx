@@ -1,32 +1,23 @@
-import React, { useEffect } from "react";
+import React from "react";
 import { Link } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
-import {
-  toggleShowAllCategoryEnable,
-  updateCategoriesForScreen,
-} from "@/modules/category/store/categorySlice";
+import { toggleShowAllCategoryEnable } from "@/modules/category/store/categorySlice";
 import { ArrowRight, Grid, ChevronDown, ChevronUp } from "lucide-react";
+
+// How many categories show before "Show All": 4 on phones, 6 on tablets, all 8
+// on desktops. Done in CSS so the grid never changes size while loading.
+const collapsedVisibility = (index) => {
+  if (index < 4) return "flex";
+  if (index < 6) return "hidden sm:flex";
+  return "hidden lg:flex";
+};
 
 function Category() {
   const dispatch = useDispatch();
-  const {
-    showCategoriesAsScreen,
-    showCatBtnText,
-    showAllCategoryEnable,
-    categories,
-    screenWidth,
-  } = useSelector((state) => state.category);
-
-  useEffect(() => {
-    const updateCategories = () => {
-      dispatch(updateCategoriesForScreen(window.innerWidth));
-    };
-
-    updateCategories();
-
-    window.addEventListener("resize", updateCategories);
-    return () => window.removeEventListener("resize", updateCategories);
-  }, [dispatch, showAllCategoryEnable]);
+  const { showAllCategoryEnable, categories } = useSelector(
+    (state) => state.category,
+  );
+  const showCatBtnText = showAllCategoryEnable ? "Show Less" : "Show All";
 
   const cardColors = [
     "bg-amber-50/70 hover:bg-amber-50 border-amber-100/80",
@@ -54,11 +45,8 @@ function Category() {
     dispatch(toggleShowAllCategoryEnable());
   };
 
-  const isToggleNeeded =
-    categories.length > showCategoriesAsScreen.length || showAllCategoryEnable;
-
   return (
-    <section className="px-4 sm:px-6 lg:px-10 py-10 sm:py-14 w-full max-w-[100rem] mx-auto font-sans">
+    <section id="popular-categories" className="px-4 sm:px-6 lg:px-10 py-10 sm:py-14 w-full max-w-[100rem] mx-auto font-sans">
       {/* Category Section Header */}
       <div className="flex items-end justify-between mb-6 sm:mb-8">
         <div>
@@ -71,30 +59,30 @@ function Category() {
           </h2>
         </div>
 
-        {/* Desktop / Tablet Show All Button */}
-        {isToggleNeeded && (
-          <button
-            type="button"
-            onClick={handleToggle}
-            className="hidden sm:inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-emerald-700 hover:text-emerald-800 transition-colors duration-200 cursor-pointer outline-none bg-transparent border-none"
-          >
-            {showCatBtnText}
-            {showAllCategoryEnable ? (
-              <ChevronUp className="w-4 h-4" />
-            ) : (
-              <ArrowRight className="w-4 h-4" />
-            )}
-          </button>
-        )}
+        {/* Tablet Show All Button (desktop already shows every category) */}
+        <button
+          type="button"
+          onClick={handleToggle}
+          className="hidden sm:inline-flex lg:hidden items-center gap-1.5 text-xs sm:text-sm font-bold text-emerald-700 hover:text-emerald-800 transition-colors duration-200 cursor-pointer outline-none bg-transparent border-none"
+        >
+          {showCatBtnText}
+          {showAllCategoryEnable ? (
+            <ChevronUp className="w-4 h-4" />
+          ) : (
+            <ArrowRight className="w-4 h-4" />
+          )}
+        </button>
       </div>
 
       {/* Responsive Grid of Categories */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 lg:gap-6">
-        {(showCategoriesAsScreen || categories)?.map((product, index) => (
+        {categories.map((product, index) => (
           <Link
             to={`/stores?category=${encodeURIComponent(product.catName)}`}
             key={index}
-            className={`group relative flex flex-col items-center justify-center rounded-2xl sm:rounded-3xl p-4 sm:p-6 text-center shadow-xs hover:shadow-md hover:-translate-y-1 transition-all duration-200 border cursor-pointer ${
+            className={`group relative ${
+              showAllCategoryEnable ? "flex" : collapsedVisibility(index)
+            } flex-col items-center justify-center rounded-2xl sm:rounded-3xl p-4 sm:p-6 text-center shadow-xs hover:shadow-md hover:-translate-y-1 transition-all duration-200 border cursor-pointer ${
               cardColors[index % cardColors.length]
             }`}
           >
@@ -116,22 +104,20 @@ function Category() {
       </div>
 
       {/* Mobile-only Show All/Less Button */}
-      {isToggleNeeded && (
-        <div className="text-center sm:hidden mt-6">
-          <button
-            type="button"
-            onClick={handleToggle}
-            className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-gray-200 bg-white px-5 py-2.5 text-xs font-bold text-gray-700 transition-all duration-200 hover:border-emerald-400 hover:bg-emerald-50 hover:text-emerald-800 cursor-pointer outline-none shadow-xs"
-          >
-            {showCatBtnText}
-            {showAllCategoryEnable ? (
-              <ChevronUp className="w-4 h-4" />
-            ) : (
-              <ArrowRight className="w-4 h-4" />
-            )}
-          </button>
-        </div>
-      )}
+      <div className="text-center sm:hidden mt-6">
+        <button
+          type="button"
+          onClick={handleToggle}
+          className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-gray-200 bg-white px-5 py-2.5 text-xs font-bold text-gray-700 transition-all duration-200 hover:border-emerald-400 hover:bg-emerald-50 hover:text-emerald-800 cursor-pointer outline-none shadow-xs"
+        >
+          {showCatBtnText}
+          {showAllCategoryEnable ? (
+            <ChevronUp className="w-4 h-4" />
+          ) : (
+            <ArrowRight className="w-4 h-4" />
+          )}
+        </button>
+      </div>
     </section>
   );
 }

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate, useLocation } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
 import { updateUser } from "@/modules/auth/store/authSlice";
 import { toast } from "react-toastify";
@@ -16,17 +16,22 @@ import {
   ProductIdInfo,
 } from "../index";
 import { ArrowLeft, Loader2, PackageX } from "lucide-react";
+import { track } from "@/analytics";
 
 function ProductDetailPage() {
   const { productId } = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
   const dispatch = useDispatch();
   const { openModal } = useModal();
   const { user: currentUser } = useSelector((state) => state.auth);
 
   const [product, setProduct] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [isEditing, setIsEditing] = useState(false);
+  // The edit icon in the menu list opens this page ready to edit
+  const [isEditing, setIsEditing] = useState(
+    location.state?.startEditing === true
+  );
   const [saving, setSaving] = useState(false);
   const [formData, setFormData] = useState({
     product_name: "",
@@ -55,6 +60,7 @@ function ProductDetailPage() {
           return;
         }
         setProduct(data.product);
+        track("Product opened", { product: data.product.product_name });
         setFormData({
           product_name: data.product.product_name || "",
           product_weight: data.product.product_weight || "",
@@ -96,6 +102,14 @@ function ProductDetailPage() {
     }));
   };
 
+  const stopEditing = () => {
+    setIsEditing(false);
+    // Forget the edit request, so a refresh shows the normal page
+    if (location.state?.startEditing) {
+      navigate(location.pathname, { replace: true, state: null });
+    }
+  };
+
   const handleCancel = () => {
     if (product) {
       setFormData({
@@ -111,7 +125,7 @@ function ProductDetailPage() {
         show_in_menu: product.show_in_menu !== false,
       });
     }
-    setIsEditing(false);
+    stopEditing();
   };
 
   const handleSave = async (extraFields = {}) => {
@@ -153,7 +167,7 @@ function ProductDetailPage() {
       if (res && res.success) {
         toast.success("Product updated successfully!");
         setProduct((prev) => ({ ...prev, ...payload }));
-        setIsEditing(false);
+        stopEditing();
       } else {
         toast.error(res?.message || "Failed to update product");
       }

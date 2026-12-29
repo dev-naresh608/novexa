@@ -50,6 +50,7 @@ export default function CartItemCard({ product, onQtyChange, onDelete }) {
           <div className="mt-1 font-semibold text-gray-500 flex items-center gap-1">
             <span className="text-xs">Qty:</span>
             <select
+              aria-label={`Quantity of ${product.product_name}`}
               className="border rounded px-1 py-0.5 text-xs bg-white outline-none focus:border-indigo-500 cursor-pointer"
               value={product.product_qty}
               onChange={onQtyChange}

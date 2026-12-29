@@ -96,6 +96,7 @@ export default function CartDrawer() {
 
   return createPortal(
     <div
+      inert={!isCartDrawerOpen}
       className={`fixed inset-0 z-[100] transition-opacity duration-300 ${
         isCartDrawerOpen
           ? "opacity-100 pointer-events-auto"
@@ -240,6 +241,7 @@ export default function CartDrawer() {
                           <div className="flex items-center gap-1.5 border border-gray-200 bg-white rounded-lg px-2 py-0.5 text-xs font-semibold text-gray-700">
                             <span>Qty:</span>
                             <select
+                              aria-label={`Quantity of ${item.product_name}`}
                               id={item._id}
                               value={item.product_qty}
                               onChange={onCartItemQtyChange}

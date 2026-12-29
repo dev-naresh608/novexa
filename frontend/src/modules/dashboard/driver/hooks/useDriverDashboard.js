@@ -1,6 +1,7 @@
 import { useSelector, useDispatch } from "react-redux";
 import { updateUser } from "@/modules/auth/store/authSlice";
 import { toast } from "react-toastify";
+import { track } from "@/analytics";
 import { getActiveOrdersApi } from "@/modules/order/active-orders/services/activeOrders.api";
 
 export function useDriverDashboard() {
@@ -30,6 +31,7 @@ export function useDriverDashboard() {
 
     const newStatus = !currentUser.driver_status;
     dispatch(updateUser({ driver_status: newStatus }));
+    track(newStatus ? "Driver went online" : "Driver went offline");
     toast.info(`Status updated to ${newStatus ? "Active" : "Offline"}`);
   };
 

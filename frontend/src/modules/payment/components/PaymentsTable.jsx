@@ -35,7 +35,7 @@ function PaymentsTable({ role, payments }) {
   ];
 
   return (
-    <div className="overflow-x-auto border border-gray-200/90 rounded-2xl bg-white shadow-xs">
+    <div tabIndex={0} role="region" aria-label="Payments" className="overflow-x-auto border border-gray-200/90 rounded-2xl bg-white shadow-xs">
       <table className="w-full text-left text-sm">
         {/* TABLE HEAD */}
         <thead className="border-b border-gray-200/80 bg-gray-50/80 text-gray-600">
@@ -54,7 +54,7 @@ function PaymentsTable({ role, payments }) {
                 </th>
               );
             })}
-            <th className="px-3 py-3.5"> </th>
+            <th className="px-3 py-3.5"><span className="sr-only">Actions</span></th>
           </tr>
         </thead>
 

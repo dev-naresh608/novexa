@@ -19,7 +19,10 @@ export const getMe = async () => {
 };
 
 export const rotateToken = async () => {
-  const { data } = await api.post("/auth/rotate-token");
+  const { data } = await api.post("/auth/rotate-token", {
+    allowGuest: true,
+  });
+  if (!data.accessToken) throw new Error("No active session");
 
   return data;
 };

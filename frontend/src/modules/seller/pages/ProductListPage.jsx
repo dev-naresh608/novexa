@@ -4,7 +4,6 @@ import { useNavigate, Link } from "react-router-dom";
 import { updateUser } from "@/modules/auth/store/authSlice";
 import { toast } from "react-toastify";
 import {
-  Plus,
   RefreshCw,
   Search,
   X,
@@ -13,12 +12,12 @@ import {
   Eye,
   EyeOff,
   Trash2,
-  ChevronLeft,
-  ChevronRight,
   Package,
   SlidersHorizontal,
   RotateCcw,
+  Loader2,
 } from "lucide-react";
+import Pagination from "@/components/common/Pagination";
 
 import {
   EmptyProducts,
@@ -31,6 +30,35 @@ import {
   filterProductsSvc,
 } from "../index";
 import { useModal, MODAL_TYPES } from "@/components";
+
+const DEFAULT_SORT = "name_asc";
+
+const BULK_BUTTON_COLORS = {
+  green: "bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border-emerald-300",
+  gray: "bg-white hover:bg-gray-100 text-gray-700 border-gray-300",
+  red: "bg-red-50 hover:bg-red-100 text-red-700 border-red-300",
+};
+
+function BulkButton({ icon, label, color, isLoading, disabled, onClick }) {
+  const Icon = isLoading ? Loader2 : icon;
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={disabled}
+      aria-busy={isLoading}
+      className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap disabled:cursor-not-allowed ${
+        disabled && !isLoading ? "opacity-50" : ""
+      } ${BULK_BUTTON_COLORS[color]}`}
+    >
+      {Icon && <Icon size={13} className={isLoading ? "animate-spin" : ""} />}
+      <span>{label}</span>
+    </button>
+  );
+}
+
+const countProducts = (count) =>
+  `${count} ${count === 1 ? "product" : "products"}`;
 
 function ProductListPage() {
   const dispatch = useDispatch();
@@ -45,15 +73,17 @@ function ProductListPage() {
 
   // Single Source of Truth Filter States
   const [searchValue, setSearchValue] = useState("");
+  const searchTerm = searchValue.trim(); // a space is not a new search
   const [menuFilter, setMenuFilter] = useState("all"); // "all", "in_menu", "hidden"
   const [stockFilter, setStockFilter] = useState("all"); // "all", "in_stock", "out_of_stock"
   const [offerFilter, setOfferFilter] = useState("all"); // "all", "offers_only"
   const [weightTypeFilter, setWeightTypeFilter] = useState("all"); // "all", "g", "kg", "ml", "ltr", "none"
-  const [sortBy, setSortBy] = useState("newest"); // "newest", "oldest", "price_low", "price_high", "margin_high", "name_asc", "name_desc"
+  const [sortBy, setSortBy] = useState(DEFAULT_SORT); // see COMPARE in productFilter.service.js
   const [viewMode, setViewMode] = useState("table"); // "table" | "grid"
 
   // Multi-selection states for bulk actions
   const [selectedIds, setSelectedIds] = useState([]);
+  const [bulkAction, setBulkAction] = useState(null); // "show" | "hide" | "delete" while running
 
   // Pagination states
   const [currentPage, setCurrentPage] = useState(1);
@@ -103,7 +133,7 @@ function ProductListPage() {
   // ================= COMBINED FILTER & SORT =================
   const filteredProducts = useMemo(() => {
     return filterProductsSvc(allProducts, {
-      searchValue,
+      searchValue: searchTerm,
       menuFilter,
       stockFilter,
       weightTypeFilter,
@@ -112,7 +142,7 @@ function ProductListPage() {
     });
   }, [
     allProducts,
-    searchValue,
+    searchTerm,
     menuFilter,
     stockFilter,
     weightTypeFilter,
@@ -124,11 +154,16 @@ function ProductListPage() {
   useEffect(() => {
     setCurrentPage(1);
     setSelectedIds([]);
-  }, [searchValue, menuFilter, stockFilter, offerFilter, weightTypeFilter, sortBy]);
+  }, [searchTerm, menuFilter, stockFilter, offerFilter, weightTypeFilter]);
+
+  // A new order shows the same products, so the selection stays
+  const handleSortChange = (newSort) => {
+    setSortBy(newSort);
+    setCurrentPage(1);
+  };
 
   // ================= PAGINATION SLICING =================
   const totalItems = filteredProducts.length;
-  const totalPages = Math.ceil(totalItems / itemsPerPage) || 1;
   const paginatedProducts = useMemo(() => {
     const startIndex = (currentPage - 1) * itemsPerPage;
     return filteredProducts.slice(startIndex, startIndex + itemsPerPage);
@@ -215,8 +250,9 @@ function ProductListPage() {
 
   // ================= BULK ACTIONS =================
   const handleBulkMenuVisibility = async (status) => {
-    if (selectedIds.length === 0) return;
+    if (selectedIds.length === 0 || bulkAction) return;
     const targetIds = [...selectedIds];
+    setBulkAction(status ? "show" : "hide");
 
     // Optimistic update
     setAllProducts((prev) =>
@@ -233,18 +269,20 @@ function ProductListPage() {
       );
       toast.success(
         status
-          ? `${targetIds.length} products listed in store menu!`
-          : `${targetIds.length} products hidden from store menu!`
+          ? `${countProducts(targetIds.length)} listed in store menu!`
+          : `${countProducts(targetIds.length)} hidden from store menu!`
       );
       setSelectedIds([]);
     } catch (err) {
       toast.error("Some updates could not be completed. Refreshing list...");
-      fetchProducts();
+      await fetchProducts();
+    } finally {
+      setBulkAction(null);
     }
   };
 
   const handleBulkDelete = () => {
-    if (selectedIds.length === 0) return;
+    if (selectedIds.length === 0 || bulkAction) return;
 
     openModal(MODAL_TYPES.CONFIRM, {
       title: `Delete ${selectedIds.length} Products?`,
@@ -253,6 +291,7 @@ function ProductListPage() {
       cancelText: "Cancel",
       type: "danger",
       onConfirm: async () => {
+        setBulkAction("delete");
         try {
           await Promise.all(
             selectedIds.map((id) => deleteProductApi(id, currentUser?._id))
@@ -260,11 +299,13 @@ function ProductListPage() {
           setAllProducts((prev) =>
             prev.filter((p) => !selectedIds.includes(p._id))
           );
-          toast.success(`${selectedIds.length} products deleted successfully`);
+          toast.success(`${countProducts(selectedIds.length)} deleted successfully`);
           setSelectedIds([]);
         } catch (err) {
           toast.error("Failed to delete some products. Refreshing...");
-          fetchProducts();
+          await fetchProducts();
+        } finally {
+          setBulkAction(null);
         }
       },
     });
@@ -277,18 +318,18 @@ function ProductListPage() {
     setStockFilter("all");
     setOfferFilter("all");
     setWeightTypeFilter("all");
-    setSortBy("newest");
+    setSortBy(DEFAULT_SORT);
     setSelectedIds([]);
     setCurrentPage(1);
   };
 
   const hasActiveFilters =
-    searchValue.trim() !== "" ||
+    searchTerm !== "" ||
     menuFilter !== "all" ||
     stockFilter !== "all" ||
     offerFilter !== "all" ||
     weightTypeFilter !== "all" ||
-    sortBy !== "newest";
+    sortBy !== DEFAULT_SORT;
 
   // ================= LOADING STATE =================
   if (loading && allProducts.length === 0) {
@@ -348,13 +389,12 @@ function ProductListPage() {
               <span className="hidden sm:inline">Refresh</span>
             </button>
 
-            {/* + Add Product */}
+            {/* Add Product */}
             <button
               type="button"
               onClick={() => navigate("/addproducts")}
-              className="px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 active:scale-95 text-white font-bold text-xs sm:text-sm shadow-md shadow-emerald-700/20 hover:shadow-lg transition-all flex items-center gap-1.5 cursor-pointer shrink-0 whitespace-nowrap"
+              className="px-3.5 py-2 rounded-xl border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 active:scale-95 text-emerald-800 font-bold text-xs transition-all flex items-center cursor-pointer shrink-0 whitespace-nowrap"
             >
-              <Plus size={16} strokeWidth={2.5} />
               <span>Add Product</span>
             </button>
           </div>
@@ -394,6 +434,7 @@ function ProductListPage() {
             <div className="flex items-center gap-1.5 bg-gray-50 border border-gray-200 rounded-xl px-2.5 py-1.5 whitespace-nowrap">
               <Eye size={13} className="text-gray-500" />
               <select
+                aria-label="Filter by menu visibility"
                 value={menuFilter}
                 onChange={(e) => setMenuFilter(e.target.value)}
                 className="bg-transparent text-xs font-bold text-gray-700 outline-none cursor-pointer"
@@ -408,6 +449,7 @@ function ProductListPage() {
             <div className="flex items-center gap-1.5 bg-gray-50 border border-gray-200 rounded-xl px-2.5 py-1.5 whitespace-nowrap">
               <Package size={13} className="text-gray-500" />
               <select
+                aria-label="Filter by stock"
                 value={stockFilter}
                 onChange={(e) => setStockFilter(e.target.value)}
                 className="bg-transparent text-xs font-bold text-gray-700 outline-none cursor-pointer"
@@ -422,17 +464,24 @@ function ProductListPage() {
             <div className="flex items-center gap-1.5 bg-gray-50 border border-gray-200 rounded-xl px-2.5 py-1.5 whitespace-nowrap">
               <SlidersHorizontal size={13} className="text-gray-500" />
               <select
+                aria-label="Sort products"
                 value={sortBy}
-                onChange={(e) => setSortBy(e.target.value)}
+                onChange={(e) => handleSortChange(e.target.value)}
                 className="bg-transparent text-xs font-bold text-gray-700 outline-none cursor-pointer"
               >
+                <option value="name_asc">Name: A to Z</option>
+                <option value="name_desc">Name: Z to A</option>
                 <option value="newest">Newest First</option>
                 <option value="oldest">Oldest First</option>
                 <option value="price_low">Price: Low to High</option>
                 <option value="price_high">Price: High to Low</option>
                 <option value="margin_high">Highest Margin</option>
-                <option value="name_asc">Name: A to Z</option>
-                <option value="name_desc">Name: Z to A</option>
+                <option value="stock_in">In Stock First</option>
+                <option value="stock_out">Out of Stock First</option>
+                <option value="weight_low">Weight: Low to High</option>
+                <option value="weight_high">Weight: High to Low</option>
+                <option value="menu_shown">In Menu First</option>
+                <option value="menu_hidden">Hidden First</option>
               </select>
             </div>
 
@@ -465,71 +514,59 @@ function ProductListPage() {
             </div>
 
             {/* Reset Filters button */}
-            {hasActiveFilters && (
-              <button
-                type="button"
-                onClick={handleResetFilters}
-                className="flex items-center gap-1 px-2.5 py-1.5 text-xs font-bold text-rose-600 hover:text-rose-700 hover:bg-rose-50 rounded-xl transition-colors cursor-pointer border border-rose-200 shrink-0 whitespace-nowrap"
-                title="Reset all search and filters"
-              >
-                <RotateCcw size={12} />
-                <span>Reset</span>
-              </button>
-            )}
+            {/* Always in place, so the search bar keeps its width */}
+            <button
+              type="button"
+              onClick={handleResetFilters}
+              disabled={!hasActiveFilters}
+              className="flex items-center gap-1 px-2.5 py-1.5 text-xs font-bold rounded-xl transition-colors border shrink-0 whitespace-nowrap border-rose-200 text-rose-600 hover:text-rose-700 hover:bg-rose-50 cursor-pointer disabled:border-gray-200 disabled:text-gray-400 disabled:bg-transparent disabled:cursor-default"
+              title="Reset all search and filters"
+            >
+              <RotateCcw size={12} />
+              <span>Reset</span>
+            </button>
           </div>
         </div>
 
         {/* ================= 4. BULK ACTIONS FLOATING / INLINE BAR ================= */}
         {selectedIds.length > 0 && (
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 p-3 rounded-xl bg-emerald-50 border border-emerald-200 animate-fadeIn">
-            <div className="flex items-center gap-2">
-              <span className="w-5 h-5 rounded-full bg-emerald-700 text-white text-xs font-bold flex items-center justify-center">
-                {selectedIds.length}
-              </span>
-              <span className="text-xs font-bold text-emerald-900">
-                Products Selected
-              </span>
-            </div>
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-xl bg-gray-50 border border-gray-200 animate-fadeIn">
+            <p className="text-xs font-semibold text-gray-600">
+              <b className="text-gray-900">{selectedIds.length}</b>{" "}
+              {selectedIds.length === 1 ? "Product" : "Products"} Selected
+            </p>
 
             <div className="flex items-center gap-2 flex-wrap">
-              {/* Bulk Show in Menu */}
-              <button
-                type="button"
+              <BulkButton
+                icon={Eye}
+                label="Show in Menu"
+                color="green"
+                isLoading={bulkAction === "show"}
+                disabled={Boolean(bulkAction)}
                 onClick={() => handleBulkMenuVisibility(true)}
-                className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold transition-all shadow-xs cursor-pointer whitespace-nowrap"
-              >
-                <Eye size={12} />
-                <span>Show in Menu</span>
-              </button>
-
-              {/* Bulk Hide from Menu */}
-              <button
-                type="button"
+              />
+              <BulkButton
+                icon={EyeOff}
+                label="Hide from Menu"
+                color="gray"
+                isLoading={bulkAction === "hide"}
+                disabled={Boolean(bulkAction)}
                 onClick={() => handleBulkMenuVisibility(false)}
-                className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-800 text-white text-xs font-bold transition-all shadow-xs cursor-pointer whitespace-nowrap"
-              >
-                <EyeOff size={12} />
-                <span>Hide from Menu</span>
-              </button>
-
-              {/* Bulk Delete */}
-              <button
-                type="button"
+              />
+              <BulkButton
+                icon={Trash2}
+                label="Delete Selected"
+                color="red"
+                isLoading={bulkAction === "delete"}
+                disabled={Boolean(bulkAction)}
                 onClick={handleBulkDelete}
-                className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs font-bold transition-all shadow-xs cursor-pointer whitespace-nowrap"
-              >
-                <Trash2 size={12} />
-                <span>Delete Selected</span>
-              </button>
-
-              {/* Deselect */}
-              <button
-                type="button"
+              />
+              <BulkButton
+                label="Clear"
+                color="gray"
+                disabled={Boolean(bulkAction)}
                 onClick={() => setSelectedIds([])}
-                className="px-2.5 py-1.5 rounded-lg bg-white border border-gray-200 text-gray-600 hover:text-gray-800 text-xs font-semibold cursor-pointer whitespace-nowrap"
-              >
-                Clear
-              </button>
+              />
             </div>
           </div>
         )}
@@ -555,12 +592,15 @@ function ProductListPage() {
         ) : viewMode === "table" ? (
           <ProductTable
             allProducts={paginatedProducts}
+            sortBy={sortBy}
+            onSortChange={handleSortChange}
             selectedIds={selectedIds}
             onToggleSelect={handleToggleSelect}
             onSelectAll={handleSelectAll}
             onToggleMenuStatus={handleToggleMenuStatus}
             onDeleteProduct={handleDeleteProduct}
             menuToggleLoadingId={menuToggleLoadingId}
+            isBulkRunning={Boolean(bulkAction)}
           />
         ) : (
           <ProductGridView
@@ -570,101 +610,22 @@ function ProductListPage() {
             onToggleMenuStatus={handleToggleMenuStatus}
             onDeleteProduct={handleDeleteProduct}
             menuToggleLoadingId={menuToggleLoadingId}
+            isBulkRunning={Boolean(bulkAction)}
           />
         )}
 
         {/* ================= 6. PAGINATION CONTROLS ================= */}
-        {totalItems > 0 && (
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-3 border-t border-gray-100 text-xs font-medium">
-            {/* Range info & Per page */}
-            <div className="flex items-center gap-3 text-gray-500 flex-wrap justify-center sm:justify-start">
-              <span>
-                Showing{" "}
-                <span className="font-bold text-gray-800">
-                  {Math.min((currentPage - 1) * itemsPerPage + 1, totalItems)}
-                </span>{" "}
-                to{" "}
-                <span className="font-bold text-gray-800">
-                  {Math.min(currentPage * itemsPerPage, totalItems)}
-                </span>{" "}
-                of{" "}
-                <span className="font-bold text-gray-800">{totalItems}</span>{" "}
-                products
-              </span>
-
-              {/* Per page selector */}
-              <div className="flex items-center gap-1.5 pl-3 border-l border-gray-200">
-                <span>Per page:</span>
-                <select
-                  value={itemsPerPage}
-                  onChange={(e) => {
-                    setItemsPerPage(Number(e.target.value));
-                    setCurrentPage(1);
-                  }}
-                  className="bg-gray-50 border border-gray-200 rounded-lg px-2 py-1 font-bold text-gray-800 outline-none cursor-pointer"
-                >
-                  <option value={10}>10</option>
-                  <option value={20}>20</option>
-                  <option value={50}>50</option>
-                  <option value={100}>100</option>
-                </select>
-              </div>
-            </div>
-
-            {/* Navigation buttons */}
-            <div className="flex items-center gap-1">
-              <button
-                type="button"
-                disabled={currentPage === 1}
-                onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                className="px-2.5 py-1.5 rounded-lg border border-gray-200 bg-white text-gray-700 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed font-bold flex items-center gap-1 cursor-pointer transition-colors"
-              >
-                <ChevronLeft size={13} /> Prev
-              </button>
-
-              {/* Page numbers */}
-              <div className="flex items-center gap-1">
-                {Array.from({ length: totalPages }, (_, idx) => idx + 1)
-                  .filter(
-                    (p) =>
-                      p === 1 ||
-                      p === totalPages ||
-                      Math.abs(p - currentPage) <= 1
-                  )
-                  .map((p, idx, arr) => {
-                    const showEllipsis = idx > 0 && p - arr[idx - 1] > 1;
-                    return (
-                      <React.Fragment key={p}>
-                        {showEllipsis && (
-                          <span className="px-1 text-gray-400">...</span>
-                        )}
-                        <button
-                          type="button"
-                          onClick={() => setCurrentPage(p)}
-                          className={`w-7 h-7 rounded-lg text-xs font-bold transition-all cursor-pointer border ${
-                            currentPage === p
-                              ? "bg-emerald-700 text-white border-emerald-700 shadow-xs"
-                              : "bg-white text-gray-700 border-gray-200 hover:bg-gray-50"
-                          }`}
-                        >
-                          {p}
-                        </button>
-                      </React.Fragment>
-                    );
-                  })}
-              </div>
-
-              <button
-                type="button"
-                disabled={currentPage === totalPages}
-                onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-                className="px-2.5 py-1.5 rounded-lg border border-gray-200 bg-white text-gray-700 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed font-bold flex items-center gap-1 cursor-pointer transition-colors"
-              >
-                Next <ChevronRight size={13} />
-              </button>
-            </div>
-          </div>
-        )}
+        <Pagination
+          page={currentPage}
+          perPage={itemsPerPage}
+          totalItems={totalItems}
+          itemName="products"
+          onPageChange={setCurrentPage}
+          onPerPageChange={(count) => {
+            setItemsPerPage(count);
+            setCurrentPage(1);
+          }}
+        />
       </div>
     </div>
   );

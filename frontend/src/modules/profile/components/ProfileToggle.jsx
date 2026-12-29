@@ -50,6 +50,9 @@ function ProfileToggle({ isOpen, onToggle, onClose }) {
     <>
       <div className="relative z-[100]">
         <button
+          type="button"
+          aria-label="Profile menu"
+          aria-expanded={isOpen}
           onClick={onToggle}
           className="block"
         >

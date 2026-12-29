@@ -93,6 +93,7 @@ function ProductPricingCard({
               <label className="relative inline-flex items-center cursor-pointer">
                 <input
                   type="checkbox"
+                  aria-label="Offer available"
                   name="is_offer_available"
                   checked={isOfferAvailable}
                   onChange={(e) =>

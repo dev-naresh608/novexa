@@ -6,7 +6,9 @@ import { novexa_logo } from "@/assets";
 import { ProfileToggle } from "@/modules/profile";
 import { NotificationToggle } from "@/modules/notification";
 import { useModal, MODAL_TYPES } from "@/components";
+import { useHydrated } from "@/hooks/useHydrated";
 import { openCartDrawer } from "@/modules/cart/store/cartSlice";
+import { track } from "@/analytics";
 import {
   Search,
   ShoppingCart,
@@ -87,6 +89,7 @@ function Header() {
   const cartItems = isLogin ? (currentUser?.myCart || []) : guestCart;
   const navigate = useNavigate();
   const { openModal } = useModal();
+  const hydrated = useHydrated();
   const [searchParams, setSearchParams] = useSearchParams();
   const searchValFromUrl = searchParams.get("search") || "";
 
@@ -135,6 +138,7 @@ function Header() {
     e.preventDefault();
     const trimmed = searchValue.trim();
     if (trimmed.length > 0) {
+      track("Search", { text: trimmed });
       navigate(`/stores?search=${encodeURIComponent(trimmed)}`);
     } else {
       const newParams = new URLSearchParams(searchParams);
@@ -157,7 +161,7 @@ function Header() {
           {/* Left: Logo */}
           <div className="flex items-center gap-4 shrink-0">
             <Link to="/" className="flex items-center">
-              <img className="h-9" src={novexa_logo} alt="Novexa logo" />
+              <img className="h-9 w-auto" width={146} height={38} src={novexa_logo} alt="Novexa logo" />
             </Link>
           </div>
 
@@ -177,6 +181,7 @@ function Header() {
               {searchValue && (
                 <button
                   type="button"
+                  aria-label="Clear search"
                   onClick={clearHeaderSearch}
                   className="text-gray-400 hover:text-gray-600 transition-colors border-none bg-transparent cursor-pointer outline-none"
                 >
@@ -259,8 +264,9 @@ function Header() {
         </div>
 
         {/* Mobile Drawer */}
-        {createPortal(
+        {hydrated && createPortal(
           <div
+            inert={!isMobileMenuOpen}
             className={`fixed inset-0 z-[100] md:hidden transition-opacity duration-300 ${
               isMobileMenuOpen
                 ? "opacity-100 pointer-events-auto"
@@ -280,7 +286,7 @@ function Header() {
               }`}
             >
               <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
-                <img className="h-8" src={novexa_logo} alt="Novexa logo" />
+                <img className="h-8 w-auto" width={146} height={38} src={novexa_logo} alt="Novexa logo" />
                 <button
                   type="button"
                   aria-label="Close menu"
@@ -304,6 +310,7 @@ function Header() {
                     {searchValue && (
                       <button
                         type="button"
+                        aria-label="Clear search"
                         onClick={clearHeaderSearch}
                         className="text-gray-400 hover:text-gray-600 border-none bg-transparent cursor-pointer outline-none"
                       >
@@ -398,11 +405,11 @@ function Header() {
   }
 
   return (
-    <header className="sticky top-0 z-50 flex bg-white/80 backdrop-blur-md border-b border-gray-100 shadow-sm justify-between items-center py-3 px-4 sm:px-10">
+    <header className="sticky top-0 z-50 flex bg-white/80 backdrop-blur-md border-b border-gray-100 shadow-sm justify-between items-center py-2.5 px-4 sm:px-5">
       <div>
         <Link to="/dashboard">
           <span className="text-green-700 font-bold text-3xl">
-            <img className="h-8" src={novexa_logo} alt="logo image" />
+            <img className="h-8 w-auto" width={146} height={38} src={novexa_logo} alt="logo image" />
           </span>
         </Link>
       </div>

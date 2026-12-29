@@ -1,5 +1,6 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { useSelector } from "react-redux";
+import { useSearchTerm } from "@/hooks/useSearchTerm";
 import {
   fetchUserNotificationsApi,
   markNotificationAsReadApi,
@@ -19,12 +20,20 @@ export const useAllNotifications = (initialLimit = 10) => {
   const [categoryType, setCategoryType] = useState("all"); // 'all' | 'order' | 'system' | 'delivery' | 'promotion'
   const [searchTerm, setSearchTerm] = useState("");
   const [page, setPage] = useState(1);
-  const [limit] = useState(initialLimit);
+  const goToFirstPage = useCallback(() => setPage(1), []);
+  const appliedSearch = useSearchTerm(searchTerm, goToFirstPage);
+  const lastRequest = useRef(0);
+  const [limit, setLimit] = useState(initialLimit);
   const [totalPages, setTotalPages] = useState(1);
   const [total, setTotal] = useState(0);
   const [unreadCount, setUnreadCount] = useState(0);
   const [readCount, setReadCount] = useState(0);
   const [totalAll, setTotalAll] = useState(0);
+
+  const handleLimitChange = (newLimit) => {
+    setLimit(newLimit);
+    setPage(1);
+  };
 
   const fetchNotifications = useCallback(async () => {
     if (!userId) {
@@ -32,6 +41,8 @@ export const useAllNotifications = (initialLimit = 10) => {
       return;
     }
 
+    // Only the newest request may fill the list
+    const request = ++lastRequest.current;
     try {
       setLoading(true);
       const res = await fetchUserNotificationsApi(userId, {
@@ -39,9 +50,10 @@ export const useAllNotifications = (initialLimit = 10) => {
         limit,
         filter: filter !== "all" ? filter : undefined,
         type: categoryType !== "all" ? categoryType : undefined,
-        search: searchTerm,
+        search: appliedSearch,
       });
 
+      if (request !== lastRequest.current) return;
       if (res && res.success) {
         setNotifications(res.notifications || []);
         setTotal(res.total || 0);
@@ -53,9 +65,9 @@ export const useAllNotifications = (initialLimit = 10) => {
     } catch (err) {
       console.error("Error fetching all notifications:", err);
     } finally {
-      setLoading(false);
+      if (request === lastRequest.current) setLoading(false);
     }
-  }, [userId, page, limit, filter, categoryType, searchTerm]);
+  }, [userId, page, limit, filter, categoryType, appliedSearch]);
 
   useEffect(() => {
     fetchNotifications();
@@ -70,12 +82,6 @@ export const useAllNotifications = (initialLimit = 10) => {
   // Handle category type change (reset to page 1)
   const handleCategoryChange = (newType) => {
     setCategoryType(newType);
-    setPage(1);
-  };
-
-  // Handle search (reset to page 1)
-  const handleSearchChange = (term) => {
-    setSearchTerm(term);
     setPage(1);
   };
 
@@ -181,6 +187,7 @@ export const useAllNotifications = (initialLimit = 10) => {
     filter,
     categoryType,
     searchTerm,
+    appliedSearch,
     page,
     limit,
     totalPages,
@@ -189,9 +196,10 @@ export const useAllNotifications = (initialLimit = 10) => {
     readCount,
     totalAll,
     setPage,
+    handleLimitChange,
     handleFilterChange,
     handleCategoryChange,
-    handleSearchChange,
+    handleSearchChange: setSearchTerm,
     handleMarkAsRead,
     handleMarkAsUnread,
     handleMarkAllAsRead,

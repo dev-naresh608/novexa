@@ -22,7 +22,7 @@ function AddProduct() {
     product_description: "",
     isProductInStock: true,
     isOfferAvailable: false,
-    show_in_menu: true,
+    show_in_menu: true, // new products go straight into the menu
     store_id: "",
   };
 
@@ -120,7 +120,6 @@ function AddProduct() {
         product_weight: Number(formData.product_weight),
 
         isOfferAvailable: false,
-        show_in_menu: formData.show_in_menu !== false,
       };
 
       // ================= ADD PRODUCT IN DATABASE =================
@@ -268,6 +267,7 @@ function AddProduct() {
             <p>Weight Type</p>
 
             <select
+              aria-label="Weight type"
               name="product_weight_type"
               value={formData.product_weight_type}
               onChange={handleChange}
@@ -347,52 +347,19 @@ function AddProduct() {
           />
         </div>
 
-        {/* ================= SHOW IN STORE MENU ================= */}
-        <div className="flex items-center justify-between p-3 rounded-lg bg-emerald-50 border border-emerald-200">
-          <div>
-            <p className="text-xs font-semibold text-gray-800 flex items-center gap-1.5">
-              <span>List in Store Menu</span>
-              {formData.show_in_menu ? (
-                <span className="text-[10px] bg-emerald-200 text-emerald-800 px-2 py-0.5 rounded-full font-bold">
-                  Visible to Buyers
-                </span>
-              ) : (
-                <span className="text-[10px] bg-gray-200 text-gray-700 px-2 py-0.5 rounded-full font-bold">
-                  Hidden
-                </span>
-              )}
-            </p>
-            <p className="text-[11px] text-gray-500 font-normal mt-0.5">
-              Enable to show this product in your public store catalog and menu.
-            </p>
-          </div>
-          <label className="relative inline-flex items-center cursor-pointer">
-            <input
-              type="checkbox"
-              name="show_in_menu"
-              checked={formData.show_in_menu}
-              onChange={(e) =>
-                setFormData((prev) => ({ ...prev, show_in_menu: e.target.checked }))
-              }
-              className="sr-only peer"
-            />
-            <div className="w-10 h-5 bg-gray-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-emerald-600"></div>
-          </label>
-        </div>
-
         {/* ================= BUTTONS ================= */}
         <div className="flex items-center gap-3">
           <button
             type="submit"
             disabled={isUploading}
-            className={`active:scale-95 px-5 flex-1 py-2.5 rounded-xl hover:shadow-lg text-white font-medium flex items-center justify-center gap-2 duration-150 ${
-              isUploading ? "bg-green-700 cursor-not-allowed opacity-80" : "bg-green-600 hover:bg-green-700"
+            className={`active:scale-95 px-5 flex-1 py-2.5 rounded-xl border border-green-500 bg-green-100 text-green-800 font-semibold flex items-center justify-center gap-2 duration-150 ${
+              isUploading ? "cursor-not-allowed opacity-80" : "hover:bg-green-200"
             }`}
           >
             {isUploading ? (
               <>
                 <svg
-                  className="animate-spin h-4 w-4 text-white"
+                  className="animate-spin h-4 w-4"
                   xmlns="http://www.w3.org/2000/svg"
                   fill="none"
                   viewBox="0 0 24 24"
@@ -422,8 +389,8 @@ function AddProduct() {
             type="button"
             disabled={isUploading}
             onClick={resetForm}
-            className={`active:scale-95 px-5 flex-1 py-2.5 text-white rounded-xl hover:shadow-lg font-medium duration-150 ${
-              isUploading ? "bg-red-700 opacity-60 cursor-not-allowed" : "bg-red-600 hover:bg-red-700"
+            className={`active:scale-95 px-5 flex-1 py-2.5 rounded-xl border border-red-400 bg-red-100 text-red-700 font-semibold duration-150 ${
+              isUploading ? "opacity-60 cursor-not-allowed" : "hover:bg-red-200"
             }`}
           >
             Reset Data

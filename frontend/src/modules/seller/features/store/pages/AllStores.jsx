@@ -31,7 +31,7 @@ function AllStores() {
     (state) => state.auth
   );
   const [searchParams, setSearchParams] = useSearchParams();
-  const searchQuery = searchParams.get("search") || "";
+  const searchQuery = (searchParams.get("search") || "").trim();
   const catParam = searchParams.get("category");
 
   const [cardSearch, setCardSearch] = useState("");

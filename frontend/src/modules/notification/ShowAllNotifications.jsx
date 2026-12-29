@@ -1,4 +1,5 @@
 import React from "react";
+import Pagination from "@/components/common/Pagination";
 import {
   Bell,
   CheckCheck,
@@ -13,7 +14,6 @@ import {
 import { useAllNotifications } from "./hooks/useAllNotifications";
 import {
   NotificationCard,
-  NotificationPagination,
   NotificationEmptyState,
 } from "./components";
 
@@ -24,14 +24,15 @@ function ShowAllNotifications() {
     filter,
     categoryType,
     searchTerm,
+    appliedSearch,
     page,
     limit,
-    totalPages,
     total,
     unreadCount,
     readCount,
     totalAll,
     setPage,
+    handleLimitChange,
     handleFilterChange,
     handleCategoryChange,
     handleSearchChange,
@@ -41,7 +42,7 @@ function ShowAllNotifications() {
     handleDeleteNotification,
     handleClearRead,
     refresh,
-  } = useAllNotifications(8);
+  } = useAllNotifications();
 
   const filterTabs = [
     { id: "all", label: "All", count: totalAll },
@@ -256,30 +257,31 @@ function ShowAllNotifications() {
             </div>
 
             {/* Pagination Controls */}
-            <div className="bg-white rounded-2xl border border-gray-200 px-4 mt-4 shadow-sm">
-              <NotificationPagination
-                currentPage={page}
-                totalPages={totalPages}
+            <div className="bg-white rounded-2xl border border-gray-200 px-4 pb-3 mt-4">
+              <Pagination
+                page={page}
+                perPage={limit}
                 totalItems={total}
-                itemsPerPage={limit}
+                itemName="notifications"
                 onPageChange={setPage}
+                onPerPageChange={handleLimitChange}
               />
             </div>
           </>
         ) : (
           <NotificationEmptyState
             type={
-              searchTerm ? "search" : filter === "unread" ? "unread" : "default"
+              appliedSearch ? "search" : filter === "unread" ? "unread" : "default"
             }
             onAction={
-              searchTerm
+              appliedSearch
                 ? () => handleSearchChange("")
                 : filter !== "all"
                   ? () => handleFilterChange("all")
                   : undefined
             }
             actionLabel={
-              searchTerm
+              appliedSearch
                 ? "Clear Search"
                 : filter !== "all"
                   ? "View All Notifications"

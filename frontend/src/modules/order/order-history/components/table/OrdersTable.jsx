@@ -55,7 +55,7 @@ function OrdersTable({ currentUserRole, allOrders }) {
         <thead className="border-b border-gray-200/80 bg-gray-50/80 text-gray-600">
           <tr>
             {TABLE_CONFIG.map((label) => renderTableHeader(label))}
-            <th className="px-4 py-3.5"> </th>
+            <th className="px-4 py-3.5"><span className="sr-only">Actions</span></th>
           </tr>
         </thead>
 

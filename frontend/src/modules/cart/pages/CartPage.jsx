@@ -43,7 +43,7 @@ export default function CartPage() {
         <div className="flex-1 min-w-0 relative rounded-2xl border p-3 sm:p-4">
           <div className="flex justify-between items-end border-b pb-2 mb-3 px-1 sm:px-2 font-semibold">
             <div className="flex items-center gap-2 sm:gap-3 flex-wrap">
-              <span className="text-lg sm:text-2xl text-gray-900 font-bold">Shopping Cart</span>
+              <h1 className="text-lg sm:text-2xl text-gray-900 font-bold">Shopping Cart</h1>
               <button
                 type="button"
                 onClick={handleClearCart}
@@ -58,7 +58,7 @@ export default function CartPage() {
           </div>
 
           {/* Table Headers */}
-          <div className="grid grid-cols-[minmax(0,1fr)_4.5rem_3rem] sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)] gap-x-2 text-gray-400 font-semibold text-[10px] sm:text-xs uppercase tracking-wider sm:px-2 py-1">
+          <div className="grid grid-cols-[minmax(0,1fr)_4.5rem_3rem] sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)] gap-x-2 text-gray-500 font-semibold text-[10px] sm:text-xs uppercase tracking-wider sm:px-2 py-1">
             <span>Product Details</span>
             <span>Subtotal</span>
             <span>Action</span>

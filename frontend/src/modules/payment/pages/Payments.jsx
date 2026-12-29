@@ -1,6 +1,7 @@
 import React, { useMemo } from "react";
-import { Banknote, ChevronLeft, ChevronRight, CreditCard } from "lucide-react";
+import { Banknote, CreditCard } from "lucide-react";
 
+import Pagination from "@/components/common/Pagination";
 import {
   OrderDashboardCard as DashboardCard,
   OrdersStatsSkeleton,
@@ -26,7 +27,10 @@ function Payments() {
     paginationMeta,
     activeCard,
     loading,
+    page,
+    limit,
     setPage,
+    handleLimitChange,
     handleCardChange,
   } = usePayments();
 
@@ -94,36 +98,15 @@ function Payments() {
       )}
 
       {/* ================= PAGINATION CONTROLS ================= */}
-      {paginationMeta && paginationMeta.totalPages > 1 && (
-        <div className="flex items-center justify-between pt-3 border-t border-gray-100 text-xs text-gray-500 font-medium">
-          <span>
-            Page {paginationMeta.currentPage} of {paginationMeta.totalPages} (
-            {paginationMeta.totalItems} payments)
-          </span>
-
-          <div className="flex items-center gap-1.5">
-            <button
-              type="button"
-              disabled={!paginationMeta.hasPrevPage || loading}
-              onClick={() => setPage((prev) => Math.max(prev - 1, 1))}
-              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-gray-200 bg-white hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition font-semibold"
-            >
-              <ChevronLeft size={14} />
-              <span>Prev</span>
-            </button>
-
-            <button
-              type="button"
-              disabled={!paginationMeta.hasNextPage || loading}
-              onClick={() => setPage((prev) => prev + 1)}
-              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-gray-200 bg-white hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition font-semibold"
-            >
-              <span>Next</span>
-              <ChevronRight size={14} />
-            </button>
-          </div>
-        </div>
-      )}
+      <Pagination
+        page={page}
+        perPage={limit}
+        totalItems={paginationMeta?.totalItems}
+        itemName="payments"
+        disabled={loading}
+        onPageChange={setPage}
+        onPerPageChange={handleLimitChange}
+      />
     </div>
   );
 }

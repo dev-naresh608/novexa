@@ -38,16 +38,10 @@ export const OrdersFilterSkeleton = () => {
   return (
     <div
       aria-hidden="true"
-      className="flex flex-col sm:flex-row items-center justify-between gap-3 select-none pointer-events-none"
+      className="flex justify-end select-none pointer-events-none"
     >
       {/* Search Input Silhouette */}
-      <div className="w-full sm:w-80 h-10 bg-gray-100 rounded-xl border border-gray-200/60 skeleton-shimmer" />
-
-      {/* Items per page selector */}
-      <div className="flex items-center gap-2 self-end sm:self-auto">
-        <div className="h-4 bg-gray-200/80 rounded w-14 skeleton-shimmer" />
-        <div className="h-8 w-14 bg-gray-100 rounded-xl border border-gray-200/60 skeleton-shimmer" />
-      </div>
+      <div className="w-full sm:w-80 h-9 bg-gray-100 rounded-xl border border-gray-200/60 skeleton-shimmer" />
     </div>
   );
 };
@@ -149,7 +143,7 @@ export const OrdersPaginationSkeleton = () => {
     >
       <div className="h-3.5 bg-gray-200/80 rounded w-44 skeleton-shimmer" />
       <div className="flex items-center gap-2">
-        <div className="h-7 w-20 bg-gray-100 rounded-lg border border-gray-200/60 skeleton-shimmer" />
+        <div className="h-8 w-24 bg-gray-100 rounded-lg border border-gray-200/60 skeleton-shimmer" />
         <div className="flex gap-1">
           <div className="h-7 w-7 bg-gray-100 rounded-lg border border-gray-200/60 skeleton-shimmer" />
           <div className="h-7 w-7 bg-gray-100 rounded-lg border border-gray-200/60 skeleton-shimmer" />

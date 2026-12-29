@@ -62,6 +62,7 @@ function ProductSpecsCard({
           <div className="font-semibold text-sm">
             {isEditing ? (
               <select
+                aria-label="Unit"
                 name="product_weight_type"
                 value={formData.product_weight_type}
                 onChange={onChange}
@@ -91,6 +92,7 @@ function ProductSpecsCard({
               <label className="relative inline-flex items-center cursor-pointer">
                 <input
                   type="checkbox"
+                  aria-label="In stock"
                   name="is_product_in_stock"
                   checked={isInStock}
                   onChange={(e) =>
@@ -123,7 +125,7 @@ function ProductSpecsCard({
             <div className="flex items-center gap-2 text-gray-500 text-xs font-semibold">
               <span>Show in Store Menu</span>
             </div>
-            <span className="text-[11px] text-gray-400">
+            <span className="text-[11px] text-gray-500">
               Control if visible on buyer storefront
             </span>
           </div>
@@ -132,6 +134,7 @@ function ProductSpecsCard({
               <label className="relative inline-flex items-center cursor-pointer">
                 <input
                   type="checkbox"
+                  aria-label="Show in menu"
                   name="show_in_menu"
                   checked={formData.show_in_menu !== false}
                   onChange={(e) =>

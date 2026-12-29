@@ -58,9 +58,14 @@ export const getStoreProductsApi = async (storeId) => {
   return data;
 };
 
-export const toggleStoreStatusApi = async (storeId, isStoreOpen) => {
+export const toggleStoreStatusApi = async (
+  storeId,
+  isStoreOpen,
+  rejectNewOrders = false,
+) => {
   const { data } = await api.patch(`/stores/status/${storeId}`, {
     is_store_open: isStoreOpen,
+    ...(rejectNewOrders && { reject_new_orders: true }),
   });
   return data;
 };

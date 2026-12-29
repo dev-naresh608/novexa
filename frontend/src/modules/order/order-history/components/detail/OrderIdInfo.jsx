@@ -17,7 +17,7 @@ const InfoRow = ({ label, value }) => {
       <p className="font-semibold">{label}</p>
       <p className="text-xs flex items-center gap-2">
         <span>{value}</span>
-        <button onClick={() => handleCopyId(value)}>
+        <button type="button" aria-label="Copy ID" onClick={() => handleCopyId(value)}>
           <CopyIcon size={12} />
         </button>
       </p>

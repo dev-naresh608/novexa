@@ -26,15 +26,15 @@ export const dashboardCards = {
       info: "This month",
       icon: IndianRupee,
       bg: "#e9f8f3",
-      color: "#589c7a",
+      color: "#0f9f6e",
     },
     {
       title: "Products",
       valueKey: "products",
       info: "Currently listed",
       icon: Package,
-      bg: "#6f72f2",
-      color: "#f0f1fe",
+      bg: "#eef2ff",
+      color: "#6366f1",
     },
     {
       title: "Customers",

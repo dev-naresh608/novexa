@@ -35,7 +35,7 @@ export const filterProductsSvc = (
     stockFilter = "all", // "all" | "in_stock" | "out_of_stock"
     weightTypeFilter = "all", // "all" | "g" | "kg" | "ml" | "ltr" | "none"
     offerFilter = "all", // "all" | "offers_only"
-    sortBy = "newest", // "newest" | "oldest" | "price_low" | "price_high" | "name_asc" | "name_desc" | "margin_high"
+    sortBy = "name_asc", // "newest" | "oldest" | "price_low" | "price_high" | "name_asc" | "name_desc" | "margin_high"
   } = {}
 ) => {
   if (!products || products.length === 0) return [];
@@ -76,41 +76,67 @@ export const filterProductsSvc = (
 };
 
 // SORTING
-export const sortProductsSvc = (products = [], sortBy = "newest") => {
+const isOutOfStock = (p) => p.is_product_in_stock === false;
+const isHidden = (p) => p.show_in_menu === false;
+const createdAt = (p) => new Date(p.createdAt || 0).getTime();
+const margin = (p) =>
+  Number(p.product_selling_price || 0) - Number(p.product_cost_price || 0);
+
+// What the buyer pays, the same price the table shows
+const price = (p) =>
+  p.is_offer_available === true && Number(p.product_offer_price) > 0
+    ? Number(p.product_offer_price)
+    : Number(p.product_selling_price || 0);
+
+const byName = (a, b) =>
+  (a.product_name || "").localeCompare(b.product_name || "", undefined, {
+    sensitivity: "base",
+  });
+
+// Products without a unit come first, then liquids, solids and counted items.
+// Inside a group the real amount counts: 500 g < 1 kg, 250 ml < 1 ltr
+const NO_UNIT = { group: 0, size: 1 };
+const WEIGHT_UNITS = {
+  ml: { group: 1, size: 1 },
+  ltr: { group: 1, size: 1000 },
+  g: { group: 2, size: 1 },
+  kg: { group: 2, size: 1000 },
+  pcs: { group: 3, size: 1 },
+  dozen: { group: 3, size: 12 },
+};
+
+const byWeight = (a, b) => {
+  const unitA = WEIGHT_UNITS[a.product_weight_type?.toLowerCase()] || NO_UNIT;
+  const unitB = WEIGHT_UNITS[b.product_weight_type?.toLowerCase()] || NO_UNIT;
+  return (
+    unitA.group - unitB.group ||
+    Number(a.product_weight || 0) * unitA.size -
+      Number(b.product_weight || 0) * unitB.size
+  );
+};
+
+const COMPARE = {
+  newest: (a, b) => createdAt(b) - createdAt(a),
+  oldest: (a, b) => createdAt(a) - createdAt(b),
+  price_low: (a, b) => price(a) - price(b),
+  price_high: (a, b) => price(b) - price(a),
+  name_asc: byName,
+  name_desc: (a, b) => byName(b, a),
+  margin_high: (a, b) => margin(b) - margin(a),
+  weight_low: byWeight,
+  weight_high: (a, b) => byWeight(b, a),
+  menu_shown: (a, b) => isHidden(a) - isHidden(b),
+  menu_hidden: (a, b) => isHidden(b) - isHidden(a),
+  stock_in: (a, b) => isOutOfStock(a) - isOutOfStock(b),
+  stock_out: (a, b) => isOutOfStock(b) - isOutOfStock(a),
+};
+
+export const sortProductsSvc = (products = [], sortBy = "name_asc") => {
   if (!products || products.length === 0) return [];
 
-  const list = [...products];
-
-  switch (sortBy) {
-    case "newest":
-      return list.sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
-    case "oldest":
-      return list.sort((a, b) => new Date(a.createdAt || 0) - new Date(b.createdAt || 0));
-    case "price_low":
-      return list.sort(
-        (a, b) => Number(a.product_selling_price || 0) - Number(b.product_selling_price || 0)
-      );
-    case "price_high":
-      return list.sort(
-        (a, b) => Number(b.product_selling_price || 0) - Number(a.product_selling_price || 0)
-      );
-    case "name_asc":
-      return list.sort((a, b) =>
-        (a.product_name || "").localeCompare(b.product_name || "", undefined, { sensitivity: "base" })
-      );
-    case "name_desc":
-      return list.sort((a, b) =>
-        (b.product_name || "").localeCompare(a.product_name || "", undefined, { sensitivity: "base" })
-      );
-    case "margin_high":
-      return list.sort((a, b) => {
-        const marginA = Number(a.product_selling_price || 0) - Number(a.product_cost_price || 0);
-        const marginB = Number(b.product_selling_price || 0) - Number(b.product_cost_price || 0);
-        return marginB - marginA;
-      });
-    default:
-      return list;
-  }
+  // Equal products, such as two with the same price, stay in name order
+  const list = [...products].sort(byName);
+  return COMPARE[sortBy] ? list.sort(COMPARE[sortBy]) : list;
 };
 
 // STATS CALCULATION

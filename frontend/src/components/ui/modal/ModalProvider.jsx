@@ -2,6 +2,8 @@ import React, { useState, useCallback, useEffect, useRef } from "react";
 import { useLocation } from "react-router-dom";
 import { ModalContext } from "./ModalContext";
 import Modal from "./Modal";
+import { MODAL_TYPES } from "./modal.types";
+import { track } from "@/analytics";
 
 export const ModalProvider = ({ children }) => {
   const [isOpen, setIsOpen] = useState(false);
@@ -16,6 +18,8 @@ export const ModalProvider = ({ children }) => {
   }, [isOpen]);
 
   const openModal = useCallback((type, data = null) => {
+    if (type === MODAL_TYPES.LOGIN) track("Login opened");
+    if (type === MODAL_TYPES.SIGNUP) track("Sign up opened");
     setModalType(type);
     setPayload(data);
     setIsOpen(true);

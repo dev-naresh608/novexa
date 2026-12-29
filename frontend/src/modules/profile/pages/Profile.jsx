@@ -351,11 +351,11 @@ function Profile() {
       </div>
 
       {/* ─── RIGHT CONTENT PANEL ─── */}
-      <div className="bg-white h-full overflow-y-auto custom-scrollbar p-4 flex-1">
+      <main className="bg-white h-full overflow-y-auto custom-scrollbar p-4 flex-1">
         {activeTab === "personalinformation" && <PersonalInfo />}
         {activeTab === "payments" && <Payments />}
         {activeTab === "setting" && <Setting />}
-      </div>
+      </main>
     </div>
   );
 }

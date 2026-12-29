@@ -3,7 +3,6 @@ import { useNavigate } from "react-router-dom";
 import {
   Eye,
   EyeOff,
-  CheckCircle2,
   AlertTriangle,
   Sparkles,
   ChevronRight,
@@ -22,6 +21,7 @@ function ProductGridView({
   onToggleMenuStatus,
   onDeleteProduct,
   menuToggleLoadingId,
+  isBulkRunning = false,
 }) {
   const navigate = useNavigate();
 
@@ -31,12 +31,17 @@ function ProductGridView({
         const isSelected = selectedIds.includes(p._id);
         const isVisibleInMenu = p.show_in_menu !== false;
         const isInStock = p.is_product_in_stock !== false;
-        const isToggling = menuToggleLoadingId === p._id;
+        const isToggling = isBulkRunning || menuToggleLoadingId === p._id;
+        const fade = `transition duration-200 ${
+          isVisibleInMenu ? "" : "grayscale opacity-50"
+        }`;
 
         return (
           <div
             key={p._id}
-            className={`group relative flex flex-col justify-between bg-white rounded-2xl border transition-all duration-200 shadow-xs hover:shadow-lg ${
+            className={`group relative flex flex-col justify-between rounded-2xl border transition-all duration-200 shadow-xs hover:shadow-lg ${
+              isVisibleInMenu ? "bg-white" : "bg-gray-100"
+            } ${
               isSelected
                 ? "border-emerald-500 ring-2 ring-emerald-500/20"
                 : "border-gray-200/90 hover:border-gray-300"
@@ -52,9 +57,11 @@ function ProductGridView({
                 >
                   <input
                     type="checkbox"
+                    aria-label={`Select ${p.product_name}`}
                     checked={isSelected}
+                    disabled={isBulkRunning}
                     onChange={() => onToggleSelect(p._id)}
-                    className="w-4 h-4 rounded border-gray-300 text-emerald-600 focus:ring-emerald-500 cursor-pointer"
+                    className="w-4 h-4 rounded border-gray-300 accent-emerald-700 cursor-pointer"
                   />
                   <span className="text-[11px] font-mono font-bold text-gray-500 bg-gray-100 px-1.5 py-0.5 rounded">
                     #{p._id?.slice(0, 8).toUpperCase()}
@@ -69,6 +76,7 @@ function ProductGridView({
                   <label className="relative inline-flex items-center cursor-pointer">
                     <input
                       type="checkbox"
+                      aria-label={`Show ${p.product_name} in menu`}
                       disabled={isToggling}
                       checked={isVisibleInMenu}
                       onChange={() => onToggleMenuStatus(p._id, !isVisibleInMenu)}
@@ -89,7 +97,7 @@ function ProductGridView({
               {/* Product Image & Badges */}
               <div
                 onClick={() => navigate(`/product/${p._id}`)}
-                className="relative w-full h-36 bg-gray-50 rounded-xl overflow-hidden cursor-pointer flex items-center justify-center border border-gray-100 group-hover:bg-gray-100/70 transition-colors"
+                className={`relative w-full h-36 bg-gray-50 rounded-xl overflow-hidden cursor-pointer flex items-center justify-center border border-gray-100 group-hover:bg-gray-100/70 ${fade}`}
               >
                 {p.product_url ? (
                   <img
@@ -104,23 +112,13 @@ function ProductGridView({
                   </div>
                 )}
 
-                {/* Stock Status Pill on top of image */}
-                <div className="absolute top-2 left-2">
-                  <span
-                    className={`flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold shadow-xs backdrop-blur-xs ${
-                      isInStock
-                        ? "bg-emerald-500/90 text-white"
-                        : "bg-red-500/90 text-white"
-                    }`}
-                  >
-                    {isInStock ? (
-                      <CheckCircle2 size={10} strokeWidth={3} />
-                    ) : (
-                      <AlertTriangle size={10} strokeWidth={3} />
-                    )}
-                    {isInStock ? "In Stock" : "Out of Stock"}
+                {/* Only products that can't be ordered carry a stock label */}
+                {!isInStock && (
+                  <span className="absolute top-2 left-2 flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-red-50 text-red-700 border border-red-200">
+                    <AlertTriangle size={10} strokeWidth={2.5} />
+                    Out of Stock
                   </span>
-                </div>
+                )}
 
                 {/* Offer Price badge */}
                 {p.is_offer_available === true &&
@@ -137,7 +135,7 @@ function ProductGridView({
               {/* Product Info */}
               <div
                 onClick={() => navigate(`/product/${p._id}`)}
-                className="mt-3 cursor-pointer"
+                className={`mt-3 cursor-pointer ${fade}`}
               >
                 <h3 className="font-bold text-gray-800 text-sm truncate group-hover:text-emerald-700 transition-colors">
                   {p.product_name}
@@ -151,7 +149,7 @@ function ProductGridView({
             {/* Price & Bottom Bar */}
             <div className="p-3.5 pt-2 border-t border-gray-100 bg-gray-50/50 rounded-b-2xl">
               {/* Pricing section */}
-              <div className="flex items-baseline justify-between gap-1 mb-2">
+              <div className={`flex items-baseline justify-between gap-1 mb-2 ${fade}`}>
                 <div>
                   {p.is_offer_available === true &&
                   Number(p.product_offer_price) > 0 ? (
@@ -185,7 +183,9 @@ function ProductGridView({
                 <div className="flex items-center gap-1">
                   <button
                     type="button"
-                    onClick={() => navigate(`/product/${p._id}`)}
+                    onClick={() =>
+                      navigate(`/product/${p._id}`, { state: { startEditing: true } })
+                    }
                     className="p-1 text-gray-500 hover:text-emerald-700 hover:bg-emerald-50 rounded-md transition-colors"
                     title="View / Edit Product"
                   >

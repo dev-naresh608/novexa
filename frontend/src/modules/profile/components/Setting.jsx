@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { useSetting } from "../hooks";
+import { setNovieHidden, useNovieHidden } from "@/app/avatar/novieVisibility";
 import {
   User,
   Mail,
@@ -50,6 +51,7 @@ const PasswordInput = ({
       />
       <button
         type="button"
+        aria-label={show ? "Hide password" : "Show password"}
         onClick={() => setShow((prev) => !prev)}
         className="text-[#A8A29E] hover:text-[#78716C] flex-shrink-0 bg-transparent border-none p-0 cursor-pointer"
       >
@@ -64,6 +66,7 @@ const PasswordInput = ({
 };
 
 function Setting() {
+  const isNovieHidden = useNovieHidden();
   const {
     currentUser,
     accountData,
@@ -422,6 +425,23 @@ function Setting() {
           </div>
         )}
       </div>
+
+      {/* Only while Novie is hidden: the way to bring it back */}
+      {isNovieHidden && (
+        <div className="bg-white rounded-2xl border border-[#E7E5E4] p-5 flex items-center justify-between gap-4">
+          <div>
+            <p className="text-sm font-semibold text-[#1C1917]">Novie Assistant</p>
+            <p className="text-xs text-[#78716C] mt-0.5">Novie is hidden right now</p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setNovieHidden(false)}
+            className="flex-shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold text-white bg-[#6366F1] hover:bg-[#4F46E5] transition-colors border-none cursor-pointer"
+          >
+            Show Novie
+          </button>
+        </div>
+      )}
 
       {/* Change password */}
       <div className="bg-white rounded-2xl border border-[#E7E5E4] p-5">

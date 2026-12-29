@@ -51,11 +51,11 @@ function BlogListPage() {
         <EmptyState />
       ) : (
         <div className="space-y-6">
-          {featured && <FeaturedCard post={featured} wide />}
+          {featured && <FeaturedCard post={featured} wide heading="h2" />}
           {rest.length > 0 && (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-6">
               {rest.map((post) => (
-                <PostCard key={post.id} post={post} />
+                <PostCard key={post.id} post={post} heading="h3" />
               ))}
             </div>
           )}
