@@ -9,7 +9,8 @@ const plainCss = "bg-white text-gray-700 border-gray-200 enabled:hover:bg-gray-5
 
 /**
  * Footer of every paged list: what is shown, rows per page, and the page
- * buttons, all in one place.
+ * buttons, all in one place. It stays hidden while everything fits on one page
+ * of the default size, because there is nothing to page through.
  */
 function Pagination({
   page,
@@ -19,9 +20,13 @@ function Pagination({
   onPageChange,
   onPerPageChange,
   perPageOptions = PER_PAGE_OPTIONS,
+  defaultPerPage = 10,
   disabled = false,
 }) {
   if (!totalItems) return null;
+
+  const fitsOnePage = totalItems <= Math.min(defaultPerPage, perPage);
+  if (fitsOnePage && page <= 1) return null;
 
   const totalPages = Math.max(1, Math.ceil(totalItems / perPage));
   const first = Math.min((page - 1) * perPage + 1, totalItems);

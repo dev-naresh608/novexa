@@ -11,13 +11,16 @@ import {
   Inbox,
   Filter,
 } from "lucide-react";
-import { useAllNotifications } from "./hooks/useAllNotifications";
+import { useKeepScroll } from "@/hooks/useKeepScroll";
+import { DEFAULT_PER_PAGE, useAllNotifications } from "./hooks/useAllNotifications";
 import {
   NotificationCard,
   NotificationEmptyState,
+  NotificationSkeleton,
 } from "./components";
 
 function ShowAllNotifications() {
+  const { listRef, keepScroll } = useKeepScroll();
   const {
     notifications,
     loading,
@@ -42,7 +45,7 @@ function ShowAllNotifications() {
     handleDeleteNotification,
     handleClearRead,
     refresh,
-  } = useAllNotifications();
+  } = useAllNotifications({ onBeforeListChange: keepScroll });
 
   const filterTabs = [
     { id: "all", label: "All", count: totalAll },
@@ -234,14 +237,9 @@ function ShowAllNotifications() {
       </div>
 
       {/* ── Notification List ── */}
-      <div className="space-y-3">
+      <div ref={listRef} className="space-y-3">
         {loading ? (
-          <div className="bg-white rounded-2xl border border-gray-200 p-12 text-center">
-            <div className="w-8 h-8 border-3 border-green-600 border-t-transparent rounded-full animate-spin mx-auto mb-3" />
-            <p className="text-xs text-gray-500">
-              Loading your notifications...
-            </p>
-          </div>
+          <NotificationSkeleton />
         ) : notifications.length > 0 ? (
           <>
             <div className="space-y-3">
@@ -257,7 +255,7 @@ function ShowAllNotifications() {
             </div>
 
             {/* Pagination Controls */}
-            <div className="bg-white rounded-2xl border border-gray-200 px-4 pb-3 mt-4">
+            <div className="bg-white rounded-2xl border border-gray-200 px-4 pb-3 mt-4 empty:hidden">
               <Pagination
                 page={page}
                 perPage={limit}
@@ -265,6 +263,8 @@ function ShowAllNotifications() {
                 itemName="notifications"
                 onPageChange={setPage}
                 onPerPageChange={handleLimitChange}
+                perPageOptions={[5, 10, 20, 50]}
+                defaultPerPage={DEFAULT_PER_PAGE}
               />
             </div>
           </>

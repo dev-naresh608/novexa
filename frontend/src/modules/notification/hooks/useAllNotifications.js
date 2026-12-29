@@ -10,7 +10,9 @@ import {
   clearNotificationsApi,
 } from "../services/notification.api.service";
 
-export const useAllNotifications = (initialLimit = 10) => {
+export const DEFAULT_PER_PAGE = 5;
+
+export const useAllNotifications = ({ onBeforeListChange } = {}) => {
   const { user: currentUser } = useSelector((state) => state.auth);
   const userId = currentUser?._id || currentUser?.id;
 
@@ -23,7 +25,7 @@ export const useAllNotifications = (initialLimit = 10) => {
   const goToFirstPage = useCallback(() => setPage(1), []);
   const appliedSearch = useSearchTerm(searchTerm, goToFirstPage);
   const lastRequest = useRef(0);
-  const [limit, setLimit] = useState(initialLimit);
+  const [limit, setLimit] = useState(DEFAULT_PER_PAGE);
   const [totalPages, setTotalPages] = useState(1);
   const [total, setTotal] = useState(0);
   const [unreadCount, setUnreadCount] = useState(0);
@@ -44,6 +46,7 @@ export const useAllNotifications = (initialLimit = 10) => {
     // Only the newest request may fill the list
     const request = ++lastRequest.current;
     try {
+      onBeforeListChange?.();
       setLoading(true);
       const res = await fetchUserNotificationsApi(userId, {
         page,
@@ -55,6 +58,7 @@ export const useAllNotifications = (initialLimit = 10) => {
 
       if (request !== lastRequest.current) return;
       if (res && res.success) {
+        onBeforeListChange?.();
         setNotifications(res.notifications || []);
         setTotal(res.total || 0);
         setTotalPages(res.totalPages || 1);
@@ -67,7 +71,7 @@ export const useAllNotifications = (initialLimit = 10) => {
     } finally {
       if (request === lastRequest.current) setLoading(false);
     }
-  }, [userId, page, limit, filter, categoryType, appliedSearch]);
+  }, [userId, page, limit, filter, categoryType, appliedSearch, onBeforeListChange]);
 
   useEffect(() => {
     fetchNotifications();
@@ -161,6 +165,8 @@ export const useAllNotifications = (initialLimit = 10) => {
       }
 
       await deleteNotificationApi(notificationId, userId);
+      // The last one on this page is gone, so show the page before it
+      if (notifications.length === 1 && page > 1) setPage(page - 1);
     } catch (err) {
       console.error("Failed to delete notification:", err);
       fetchNotifications();
@@ -171,9 +177,12 @@ export const useAllNotifications = (initialLimit = 10) => {
   const handleClearRead = async () => {
     if (!userId) return;
     try {
+      onBeforeListChange?.();
       setLoading(true);
       await clearNotificationsApi(userId, "read");
-      await fetchNotifications();
+      // Page 1 loads by itself when the page changes
+      if (page > 1) setPage(1);
+      else await fetchNotifications();
     } catch (err) {
       console.error("Failed to clear read notifications:", err);
       setLoading(false);

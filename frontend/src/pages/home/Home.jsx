@@ -4,14 +4,7 @@ import { bottom_banner } from "@/assets";
 import Category from "./Category";
 import { useSelector } from "react-redux";
 import { leftPanelItems } from "@/constants/navigation";
-import {
-  Truck,
-  Leaf,
-  Coins,
-  ShieldCheck,
-  PanelLeftClose,
-  PanelLeftOpen,
-} from "lucide-react";
+import { Menu, Truck, Leaf, Coins, ShieldCheck } from "lucide-react";
 import { NavLink, Outlet, useLocation } from "react-router-dom";
 import PageLoader from "@/components/common/PageLoader";
 import MobileBottomNav from "@/components/navigation/MobileBottomNav";
@@ -135,23 +128,22 @@ function Home() {
     <div className="flex h-full overflow-hidden relative">
       {/* Left panel (Desktop & Tablet only - hidden on mobile) */}
       <aside
-        className={`hidden md:flex flex-col bg-white h-full shrink-0 overflow-y-auto scrollbar-none [&::-webkit-scrollbar]:hidden border-r border-gray-200/80 transition-[width] duration-200 ${
+        className={`relative hidden md:flex flex-col bg-white h-full shrink-0 overflow-y-auto scrollbar-none [&::-webkit-scrollbar]:hidden border-r border-gray-200/80 transition-[width] duration-200 ${
           isLeftPanelOpen ? "w-52" : "w-16"
         }`}
       >
-        <div className={`flex px-3 pt-3 ${isLeftPanelOpen ? "justify-end" : "justify-center"}`}>
+        <div className="absolute z-50 right-0 top-0">
           <button
             type="button"
             aria-label={isLeftPanelOpen ? "Collapse menu" : "Expand menu"}
             title={isLeftPanelOpen ? "Collapse menu" : "Expand menu"}
             onClick={() => setIsLeftPanelOpen((prev) => !prev)}
-            className="flex h-8 w-8 items-center justify-center rounded-lg text-gray-500 hover:text-gray-800 hover:bg-gray-100 transition-colors"
           >
-            {isLeftPanelOpen ? <PanelLeftClose size={17} /> : <PanelLeftOpen size={17} />}
+            {isLeftPanelOpen ? "✘" : <Menu size={15} />}
           </button>
         </div>
 
-        <nav aria-label="Main menu" className="px-3 pt-1 pb-4 space-y-1">
+        <nav aria-label="Main menu" className="px-3 pt-6 pb-4 space-y-1">
           {menuItems.map((item) => (
             <NavLink
               key={item.to}

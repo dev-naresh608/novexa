@@ -100,10 +100,10 @@ function NotificationCard({
 
   return (
     <div
-      className={`group flex items-start gap-3.5 p-4 rounded-2xl border transition-all duration-200 ${
+      className={`group flex items-start gap-3.5 p-4 rounded-2xl border bg-white transition-all duration-200 ${
         !isRead
-          ? "bg-white border-green-200 shadow-sm hover:shadow-md hover:border-green-300"
-          : "bg-gray-50/70 border-gray-100 hover:bg-white hover:border-gray-200"
+          ? "border-green-300 shadow-sm hover:shadow-md hover:border-green-400"
+          : "border-gray-200 hover:border-gray-300"
       }`}
     >
       {/* Icon */}

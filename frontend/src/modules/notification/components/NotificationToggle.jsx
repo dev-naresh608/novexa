@@ -3,6 +3,7 @@ import { NavLink } from "react-router-dom";
 import { BellIcon, CheckCheck, X, Sparkles, ArrowRight } from "lucide-react";
 import { useNotificationToggle } from "../hooks/useNotificationToggle";
 import NotificationCard from "./NotificationCard";
+import NotificationSkeleton from "./NotificationSkeleton";
 
 function NotificationToggle({ isOpen, onToggle, onClose }) {
   const {
@@ -72,10 +73,7 @@ function NotificationToggle({ isOpen, onToggle, onClose }) {
           {/* List Content */}
           <div className="max-h-[360px] overflow-y-auto p-3 space-y-2.5">
             {loading ? (
-              <div className="py-10 text-center text-xs text-gray-400 space-y-2">
-                <div className="w-5 h-5 border-2 border-green-600 border-t-transparent rounded-full animate-spin mx-auto" />
-                <p>Loading notifications...</p>
-              </div>
+              <NotificationSkeleton />
             ) : unreadNotifications.length > 0 ? (
               unreadNotifications.map((notification) => (
                 <NotificationCard
