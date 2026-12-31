@@ -4,6 +4,10 @@
   # Novexa — Hyperlocal Multi-Vendor Marketplace
 
   <p><strong>A full-stack hyperlocal e-commerce ecosystem connecting Customers, Local Sellers, and Delivery Drivers.</strong></p>
+
+  <a href="./assets/novexa-demo.mp4"><img src="./assets/novexa-demo-preview.webp" alt="Short preview of the Novexa demo video" width="800" /></a>
+
+  <p><a href="./assets/novexa-demo.mp4"><strong>Watch the full demo video</strong></a> (1 min 14 sec, with sound)</p>
 </div>
 
 ---
