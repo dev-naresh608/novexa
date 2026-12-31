@@ -5,7 +5,7 @@
 
   <p><strong>A full-stack hyperlocal e-commerce ecosystem connecting Customers, Local Sellers, and Delivery Drivers.</strong></p>
 
-  <a href="https://novexa-indol.vercel.app/novexa-demo.mp4"><img src="./assets/novexa-demo-preview.webp" alt="Short preview of the Novexa demo video" width="800" /></a>
+  <a href="https://novexa-indol.vercel.app/novexa-demo.mp4"><img src="./assets/novexa-demo-poster.jpg" alt="Play the Novexa demo video" width="800" /></a>
 
   <p><a href="https://novexa-indol.vercel.app/novexa-demo.mp4"><strong>Watch the full demo video</strong></a> (1 min 14 sec, with sound)</p>
 </div>
